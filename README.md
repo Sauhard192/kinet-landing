@@ -26,26 +26,16 @@ npm run sync-engine -- /path/to/Kinet
 
 This also copies the placeholder images and shrinks them to 960px wide (needs `cwebp`: `brew install webp`).
 
-## Two versions
-
-The site has two landing page designs, kept side by side while we iterate:
-
-| Page | Path | Design |
-| --- | --- | --- |
-| Chooser | `/` | Links to both, with a preview of each |
-| A · Editorial | `/a/` | Calm and ruled, after ElevenLabs. Live template carousel in the hero |
-| B · Bold | `/b/` | Big type and warm cards, after Notion. Editor video in the hero |
-
-A switch in the bottom-left corner of each version jumps to the same section in the other.
-
 ## Files
 
-- `index.html`: the version chooser
-- `a/index.html`, `src/a/main.js`, `src/a/styles.css`: version A
-- `b/index.html`, `src/b/main.js`, `src/b/styles.css`: version B
-- `src/shared/engine.js`: shared by both: engine setup, the canvas animation loop, the video loader, editor links and the A/B switch
+- `index.html`: the page
+- `src/site/main.js`, `src/site/styles.css`: page script and styles
+- `src/site/cta-shader.js`: the pixel-art night pool behind the closing section (wave simulation + WebGL)
+- `src/shared/engine.js`: engine setup, the canvas animation loop, the video loader and editor links
 - `src/shared/fonts.css`, `src/shared/fonts/`: Inter, self-hosted
 - `src/engine/`: vendored Kinet engine (don't edit here, edit Kinet and re-sync)
-- `public/`: favicons, robots.txt, placeholder images, the editor video, chooser previews
+- `public/`: favicons, robots.txt, sitemap, placeholder images, editor recordings
 
-To move a section from one version to the other, copy its `<section>` markup, its block in the stylesheet, and its block in `main.js` (each is marked with a `// ---------- name ----------` comment).
+## Review comments (local only)
+
+While `npm run dev` is running, press **C** (or the Comment button) on the page to pin comments to any element. They are saved to `review/comments.json` (git-ignored) by `scripts/review-plugin.js`; reply from the command line with `node scripts/reply.mjs <id> "text" [--resolve]` or list open ones with `node scripts/reply.mjs --list`. None of this ships in the production build.

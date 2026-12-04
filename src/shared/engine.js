@@ -1,4 +1,4 @@
-// Shared by both landing page versions (a/ and b/). Every animated canvas is drawn
+// Shared page code for the Kinet landing page. Every animated canvas is drawn
 // by Kinet's own render engine, vendored in src/engine by scripts/sync-engine.sh.
 import "./fonts.css";
 import { templates, groups, templateDefaults, ratios } from "../engine/model.js";
@@ -22,7 +22,10 @@ export const groupLabel = (g) => (g.charAt(0) + g.slice(1).toLowerCase()).replac
 export const byName = Object.fromEntries(templates.map((t, i) => [t.name, { ...t, n: String(i + 1).padStart(2, "0") }]));
 export const is3D = (name) => usesThree({ template: name });
 export const tag = (name) => `${byName[name].n} · ${name}${is3D(name) ? " · 3D" : ""}`;
-export const linkOut = (a) => { a.href = EDITOR_URL; a.target = "_blank"; a.rel = "noopener"; };
+// Links to the editor. With a template name the link asks the editor to open that
+// template (?template=Ring%20Orbit); the editor needs to read that parameter.
+export const editorLink = (template) => (template ? `${EDITOR_URL}?template=${encodeURIComponent(template)}` : EDITOR_URL);
+export const linkOut = (a, template) => { a.href = editorLink(template); a.target = "_blank"; a.rel = "noopener"; };
 
 // A project in the same shape the editor uses. With no media, the engine falls
 // back to Kinet's placeholder images.
@@ -88,7 +91,7 @@ prepareMedia(project("Ring Orbit")).then(() => stages.forEach((s) => (s.dirty = 
 // ---------- page bits both versions have ----------
 let seq = 0;
 $$(".art").forEach((el) => (el.style.backgroundImage = `url(${ph(el.dataset.ph ? +el.dataset.ph : (seq++ % 9) + 1)})`));
-$$("[data-editor]").forEach(linkOut);
+$$("[data-editor]").forEach((a) => linkOut(a));
 $$("[data-year]").forEach((el) => (el.textContent = new Date().getFullYear()));
 
 // the editor screen recording: loads and plays only while on screen
@@ -102,19 +105,5 @@ if (demo) {
   }, { rootMargin: "200px" }).observe(demo);
 }
 
-// ---------- A/B switch: jump to the other version, at the same section when it has one ----------
-export function versionSwitch(current) {
-  const other = current === "a" ? "b" : "a";
-  const el = document.createElement("nav");
-  el.className = "ab-switch";
-  el.setAttribute("aria-label", "Design version");
-  el.innerHTML = `<a href="${BASE}" title="Compare versions">Versions</a>` +
-    ["a", "b"].map((v) => `<a href="${BASE}${v}/" data-v="${v}"${v === current ? ' aria-current="page"' : ""}>${v.toUpperCase()}</a>`).join("");
-  document.body.appendChild(el);
-  el.querySelector(`[data-v="${other}"]`).addEventListener("click", (e) => {
-    // the section currently at the top of the screen
-    const ids = $$("main section[id]").filter((s) => s.getBoundingClientRect().top < innerHeight * 0.4);
-    const id = ids.length ? ids[ids.length - 1].id : "";
-    if (id) e.currentTarget.href = `${BASE}${other}/#${id}`;
-  });
-}
+// review mode: click-to-comment, only on the local dev server
+if (import.meta.env.DEV) import("./review.js");

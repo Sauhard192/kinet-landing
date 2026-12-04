@@ -4,14 +4,3 @@
   font-weight: 100 900;
   font-display: swap;
 }
-
-/* the A/B version switch, same on both pages */
-.ab-switch {
-  position: fixed; left: 16px; bottom: 16px; z-index: 90; display: flex; gap: 2px; padding: 3px;
-  background: #111; border-radius: 999px; box-shadow: 0 8px 24px -8px #0006;
-  font: 600 12px/1 Inter, system-ui, sans-serif; letter-spacing: -0.01em;
-}
-.ab-switch a { color: #ffffffa6; padding: 7px 11px; border-radius: 999px; text-decoration: none; }
-.ab-switch a:hover { color: #fff; }
-.ab-switch a[aria-current] { background: #fff; color: #111; }
-.ab-switch a:first-child { font-weight: 500; padding-right: 8px; }
