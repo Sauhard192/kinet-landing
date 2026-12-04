@@ -533,8 +533,8 @@ export const templatePanels = {
     ["rowShift"], ["wallPullback"],
   ],
 };
-// Orbit templates. ringSize = ring width (mapped from Animos ringWidth),
-// tilt = ring tilt, fade = back fade, all mapped from the reference params.
+// Orbit templates. ringSize = ring width, ringHeight = ring height,
+// tilt = ring tilt, fade = back fade.
 templateOverrides["Orbit Showcase"] = {
   ringSize: { sliderRange: [30, 90] },
   ringHeight: { default: 26, sliderRange: [8, 60] },
@@ -573,7 +573,7 @@ templateOverrides["Wheel Spin Bottom"] = {
   cardSize: { sliderRange: [10, 36] },
   wheelSize: { default: 50, sliderRange: [30, 90] },
 };
-// Carousel & Flow templates (values from the Animos reference params).
+// Carousel & Flow templates: per-template defaults and slider ranges.
 const flowOverrides = {
   "Card Totem": { cardSize: { sliderRange: [22, 50] }, gap: { sliderRange: [1, 8] } },
   "Film Strip": { cardSize: { sliderRange: [22, 48] }, gap: { sliderRange: [1, 8] } },
@@ -592,7 +592,7 @@ const flowOverrides = {
   },
   "Mosaic Marquee": { gap: { sliderRange: [0.5, 8] } },
 };
-// Grid templates (values from the Animos reference params).
+// Grid and other templates: per-template defaults and slider ranges.
 Object.assign(flowOverrides, {
   "Grid Reveal": { gap: { sliderRange: [0, 10] } },
   "Spotlight Zoom": { gap: { sliderRange: [0, 10] } },

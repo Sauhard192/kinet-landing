@@ -3,21 +3,139 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Kinet: turn your images into motion videos, free in your browser</title>
-<meta name="description" content="Kinet turns your images into animated showcase videos. 60 live templates, 10 in real 3D, export MP4 or WebM up to 4K at 60fps. Free, open source, no account, nothing uploaded." />
+<title>Kinet: Free Image-to-Video Animator, 60 Templates, 4K</title>
+<meta name="description" content="Turn images into animated showcase videos in your browser. 60 live templates, 10 in real 3D, MP4 or WebM up to 4K at 60fps. Free, no watermark, no sign-up." />
+<meta name="robots" content="index, follow, max-image-preview:large, max-video-preview:-1" />
 <meta name="theme-color" content="#ffffff" />
 <meta name="color-scheme" content="light" />
+<meta name="application-name" content="Kinet" />
 <link rel="canonical" href="https://sauhard192.github.io/kinet-landing/" />
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://sauhard192.github.io/kinet-landing/" />
 <meta property="og:site_name" content="Kinet" />
+<meta property="og:locale" content="en_US" />
 <meta property="og:title" content="Kinet: put your work in motion" />
-<meta property="og:description" content="60 animated templates, real-time preview and 4K export, running entirely in your browser. Free and open source." />
-<meta property="og:image" content="https://sauhard192.github.io/kinet/og-image.jpg" />
+<meta property="og:description" content="Turn your images into animated showcase videos, right in your browser. 60 live templates, 4K export, free with no watermark." />
+<meta property="og:image" content="https://sauhard192.github.io/kinet-landing/og-image.jpg" />
 <meta property="og:image:width" content="1200" />
-<meta property="og:image:height" content="640" />
-<meta property="og:image:alt" content="Kinet: glowing image cards arranged in a cross on a blue gradient" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="Kinet: the headline Put your work in motion beside the Kinet editor playing a 3D ring of image cards" />
 <meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Kinet: put your work in motion" />
+<meta name="twitter:description" content="Turn your images into animated showcase videos, right in your browser. 60 live templates, 4K export, free with no watermark." />
+<meta name="twitter:image" content="https://sauhard192.github.io/kinet-landing/og-image.jpg" />
+<meta name="twitter:image:alt" content="Kinet: the headline Put your work in motion beside the Kinet editor playing a 3D ring of image cards" />
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "WebSite",
+   "@id": "https://sauhard192.github.io/kinet-landing/#website",
+   "url": "https://sauhard192.github.io/kinet-landing/",
+   "name": "Kinet",
+   "inLanguage": "en"
+  },
+  {
+   "@type": "WebApplication",
+   "@id": "https://sauhard192.github.io/kinet-landing/#app",
+   "name": "Kinet",
+   "url": "https://sauhard192.github.io/kinet/",
+   "description": "A motion editor that turns images into animated showcase videos, with 60 live templates and 4K export, running entirely in the browser.",
+   "applicationCategory": "MultimediaApplication",
+   "operatingSystem": "Web browser",
+   "browserRequirements": "A recent desktop browser with WebGL",
+   "isAccessibleForFree": true,
+   "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+   },
+   "image": "https://sauhard192.github.io/kinet-landing/og-image.jpg",
+   "screenshot": "https://sauhard192.github.io/kinet-landing/assets/video/editor-demo-poster.webp",
+   "featureList": [
+    "60 animated templates, 10 in real 3D",
+    "Live preview with your own images",
+    "Export MP4 or WebM at 720p, 1080p, 2K or 4K",
+    "30 or 60 fps",
+    "Six frame ratios from 16:9 to 9:16",
+    "No upload, no account, no watermark",
+    "Projects saved in the browser"
+   ]
+  },
+  {
+   "@type": "VideoObject",
+   "name": "The Kinet editor, recorded in real time",
+   "description": "A walkthrough of the Kinet editor: switching the frame to 16:9, tuning Ring Orbit, picking Sphere Wall, searching for Cover Flow and opening the export dialog.",
+   "thumbnailUrl": "https://sauhard192.github.io/kinet-landing/assets/video/editor-demo-poster.webp",
+   "contentUrl": "https://sauhard192.github.io/kinet-landing/assets/video/editor-demo.mp4",
+   "uploadDate": "2026-12-04",
+   "duration": "PT32S"
+  },
+  {
+   "@type": "FAQPage",
+   "mainEntity": [
+    {
+     "@type": "Question",
+     "name": "Is it really free?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Yes. Every template and every export size is free, with no watermark and no account. Kinet is open source under the MIT license."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Do my images get uploaded?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "No. Everything happens in your browser tab. Your images and projects never leave your device."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Where are my projects saved?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "In your browser's storage (IndexedDB). Export a .kinet.json backup to move a project to another browser or computer."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "What can I export?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "MP4 or WebM at 720p, 1080p, 2K or 4K, at 30 or 60fps, looped one to four times."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Which browsers work?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "A recent desktop browser with WebGL. The 3D templates need it; the rest run on Canvas 2D."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Can I use videos as input?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Not yet. Kinet works with images today."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Does it work on my phone?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Kinet is built for desktop first. On small screens, Templates and Properties open as drawers."
+     }
+    }
+   ]
+  }
+ ]
+}
+</script>
 <link rel="icon" href="/favicon.ico" sizes="32x32" />
 <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
 <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -27,7 +145,7 @@
 <body>
 <a class="skip" href="#main">Skip to content</a>
 
-<!-- Icons: Lucide (lucide.dev), ISC license -->
+<!-- Icons: Lucide (lucide.dev), ISC license. Brand logos: Simple Icons (simpleicons.org), CC0 -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="i-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></symbol>
   <symbol id="i-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6" /></symbol>
@@ -47,7 +165,7 @@
     <nav class="links" aria-label="Main">
       <a href="#features">Features</a><a href="#how">How it works</a><a href="#templates">Templates</a><a href="#faq">FAQ</a>
     </nav>
-    <a class="btn blue sm" data-editor>Open editor</a>
+    <a class="btn blue sm" data-editor>Try Kinet</a>
   </div>
 </header>
 
@@ -58,7 +176,7 @@
   <div class="wrap">
     <h1>Put your work<br /><span class="word" id="word" aria-live="polite"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="play" fill="currentColor" aria-hidden="true"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z" /></svg><span>in motion</span></span></h1>
     <p class="sub">Turn a set of images into a showcase video with 60 live templates. Free, in your browser, nothing uploaded.</p>
-    <div class="btns center"><a class="btn blue" data-editor>Open the editor, it's free</a><a class="btn soft" href="#templates">Browse templates</a></div>
+    <div class="btns center"><a class="btn blue" data-editor>Start creating, it's free</a><a class="btn soft" href="#templates">See the templates</a></div>
     <div class="window">
       <video id="demo" muted loop playsinline preload="none" width="1920" height="1200"
         poster="/assets/video/editor-demo-poster.webp" data-src="assets/video/editor-demo.mp4"
@@ -92,7 +210,7 @@
         </div>
       </article>
       <article class="fcard">
-        <header><div><span class="label">Properties</span><h3>Tune every motion, live.</h3></div><a class="go" data-editor aria-label="Open the editor"><svg><use href="#i-arrow"/></svg></a></header>
+        <header><div><span class="label">Properties</span><h3>Tune every motion, live.</h3></div><a class="go" data-editor aria-label="Try the controls in the editor"><svg><use href="#i-arrow"/></svg></a></header>
         <div class="fbody">
           <div class="ui clipui">
             <video class="clip" muted loop playsinline preload="none" width="1136" height="800"
@@ -195,7 +313,7 @@
     <p class="lead">Nothing here is a video. Each tile is drawn in real time by Kinet's own engine. Pick one and it opens in the editor.</p>
     <div class="seg" id="filters" role="group" aria-label="Filter templates"></div>
     <div id="gallery"></div>
-    <div class="gallery-foot"><span id="galleryCount" aria-live="polite"></span><a class="btn blue" data-editor>Open the editor</a></div>
+    <div class="gallery-foot"><span id="galleryCount" aria-live="polite"></span></div>
   </div>
 </section>
 
@@ -206,15 +324,39 @@
     <div class="people">
       <article class="person">
         <canvas data-template="Sphere Wall" aria-hidden="true"></canvas>
-        <div class="p-text"><span class="p-tag">Designers</span><p>Portfolio shots for Dribbble, Behance and your own site, without opening a motion app.</p><span class="p-tpl" data-for="Sphere Wall"></span></div>
+        <div class="p-text"><span class="p-tag">Designers</span>
+        <ul class="p-logos" aria-label="Made for Dribbble, Behance and your own site">
+          <li style="--bg:#ea4c89" title="Dribbble"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M12 24C5.385 24 0 18.615 0 12S5.385 0 12 0s12 5.385 12 12-5.385 12-12 12zm10.12-10.358c-.35-.11-3.17-.953-6.384-.438 1.34 3.684 1.887 6.684 1.992 7.308 2.3-1.555 3.936-4.02 4.395-6.87zm-6.115 7.808c-.153-.9-.75-4.032-2.19-7.77l-.066.02c-5.79 2.015-7.86 6.025-8.04 6.4 1.73 1.358 3.92 2.166 6.29 2.166 1.42 0 2.77-.29 4-.814zm-11.62-2.58c.232-.4 3.045-5.055 8.332-6.765.135-.045.27-.084.405-.12-.26-.585-.54-1.167-.832-1.74C7.17 11.775 2.206 11.71 1.756 11.7l-.004.312c0 2.633.998 5.037 2.634 6.855zm-2.42-8.955c.46.008 4.683.026 9.477-1.248-1.698-3.018-3.53-5.558-3.8-5.928-2.868 1.35-5.01 3.99-5.676 7.17zM9.6 2.052c.282.38 2.145 2.914 3.822 6 3.645-1.365 5.19-3.44 5.373-3.702-1.81-1.61-4.19-2.586-6.795-2.586-.825 0-1.63.1-2.4.285zm10.335 3.483c-.218.29-1.935 2.493-5.724 4.04.24.49.47.985.68 1.486.08.18.15.36.22.53 3.41-.43 6.8.26 7.14.33-.02-2.42-.88-4.64-2.31-6.38z"/></svg></li>
+          <li style="--bg:#1769ff" title="Behance"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M16.969 16.927a2.561 2.561 0 0 0 1.901.677 2.501 2.501 0 0 0 1.531-.475c.362-.235.636-.584.779-.99h2.585a5.091 5.091 0 0 1-1.9 2.896 5.292 5.292 0 0 1-3.091.88 5.839 5.839 0 0 1-2.284-.433 4.871 4.871 0 0 1-1.723-1.211 5.657 5.657 0 0 1-1.08-1.874 7.057 7.057 0 0 1-.383-2.393c-.005-.8.129-1.595.396-2.349a5.313 5.313 0 0 1 5.088-3.604 4.87 4.87 0 0 1 2.376.563c.661.362 1.231.87 1.668 1.485a6.2 6.2 0 0 1 .943 2.133c.194.821.263 1.666.205 2.508h-7.699c-.063.79.184 1.574.688 2.187ZM6.947 4.084a8.065 8.065 0 0 1 1.928.198 4.29 4.29 0 0 1 1.49.638c.418.303.748.711.958 1.182.241.579.357 1.203.341 1.83a3.506 3.506 0 0 1-.506 1.961 3.726 3.726 0 0 1-1.503 1.287 3.588 3.588 0 0 1 2.027 1.437c.464.747.697 1.615.67 2.494a4.593 4.593 0 0 1-.423 2.032 3.945 3.945 0 0 1-1.163 1.413 5.114 5.114 0 0 1-1.683.807 7.135 7.135 0 0 1-1.928.259H0V4.084h6.947Zm-.235 12.9c.308.004.616-.029.916-.099a2.18 2.18 0 0 0 .766-.332c.228-.158.411-.371.534-.619.142-.317.208-.663.191-1.009a2.08 2.08 0 0 0-.642-1.715 2.618 2.618 0 0 0-1.696-.505h-3.54v4.279h3.471Zm13.635-5.967a2.13 2.13 0 0 0-1.654-.619 2.336 2.336 0 0 0-1.163.259 2.474 2.474 0 0 0-.738.62 2.359 2.359 0 0 0-.396.792c-.074.239-.12.485-.137.734h4.769a3.239 3.239 0 0 0-.679-1.785l-.002-.001Zm-13.813-.648a2.254 2.254 0 0 0 1.423-.433c.399-.355.607-.88.56-1.413a1.916 1.916 0 0 0-.178-.891 1.298 1.298 0 0 0-.495-.533 1.851 1.851 0 0 0-.711-.274 3.966 3.966 0 0 0-.835-.073H3.241v3.631h3.293v-.014ZM21.62 5.122h-5.976v1.527h5.976V5.122Z"/></svg></li>
+          <li style="--bg:#ffffff" title="Your own site"><svg viewBox="0 0 24 24" fill="none" stroke="#191918" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" /><path d="M2 12h20" /></svg></li>
+        </ul>
+        </div>
       </article>
       <article class="person">
         <canvas data-template="Poster Burst" aria-hidden="true"></canvas>
-        <div class="p-text"><span class="p-tag">Founders</span><p>Launch posts and changelog clips that stop the scroll, made in the time it takes to write the tweet.</p><span class="p-tpl" data-for="Poster Burst"></span></div>
+        <div class="p-text"><span class="p-tag">Founders</span>
+        <div class="post" aria-label="Launch posts and changelog clips, made in the time it takes to write the post">
+          <div class="post-top"><img src="/favicon.svg" alt="" width="22" height="22" /><b>Your startup</b><span>now</span></div>
+          <p class="post-text" aria-hidden="true"><span class="typed"></span><i class="caret"></i></p>
+          <div class="post-clip" aria-hidden="true"><span class="play-dot"></span>launch-clip.mp4</div>
+          <div class="post-foot" aria-hidden="true">
+            <span class="stat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5" /></svg><b data-to="1284">0</b></span>
+            <span class="stat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m2 9 3-3 3 3" /><path d="M13 18H7a2 2 0 0 1-2-2V6" /><path d="m22 15-3 3-3-3" /><path d="M11 6h6a2 2 0 0 1 2 2v10" /></svg><b data-to="236">0</b></span>
+            <span class="post-btn">Post</span>
+          </div>
+        </div>
+        </div>
       </article>
       <article class="person">
         <canvas data-template="Film Strip" aria-hidden="true"></canvas>
-        <div class="p-text"><span class="p-tag">Marketers</span><p>Feature clips for campaigns, ads and social, in every frame ratio from one project.</p><span class="p-tpl" data-for="Film Strip"></span></div>
+        <div class="p-text"><span class="p-tag">Marketers</span>
+        <ul class="p-logos" aria-label="Made for Instagram, TikTok, YouTube and X">
+          <li style="--bg:linear-gradient(45deg,#f9a83c,#e1306c 45%,#833ab4)" title="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077"/></svg></li>
+          <li style="--bg:#111" title="TikTok"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg></li>
+          <li style="--bg:#ff0033" title="YouTube"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg></li>
+          <li style="--bg:#000" title="X"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M14.234 10.162 22.977 0h-2.072l-7.591 8.824L7.251 0H.258l9.168 13.343L.258 24H2.33l8.016-9.318L16.749 24h6.993zm-2.837 3.299-.929-1.329L3.076 1.56h3.182l5.965 8.532.929 1.329 7.754 11.09h-3.182z"/></svg></li>
+        </ul>
+        </div>
       </article>
     </div>
   </div>
@@ -237,7 +379,7 @@
   <div class="wrap faq">
     <div>
       <h2>Questions, answered.</h2>
-      <p class="lead">Still curious? The quickest answer is to <a data-editor>open the editor</a> and try it.</p>
+      <p class="lead">Still curious? The quickest answer is to <a data-editor>give it a spin</a>.</p>
     </div>
     <div class="qa">
       <details open><summary>Is it really free?</summary><p>Yes. Every template and every export size is free, with no watermark and no account. Kinet is open source under the MIT license.</p></details>
@@ -255,7 +397,7 @@
 <section class="cta">
   <div class="wrap">
     <h2>Make it move today.</h2>
-    <div class="btns center"><a class="btn blue" data-editor>Open the editor, it's free</a><a class="btn soft" href="#templates">Browse templates</a></div>
+    <div class="btns center"><a class="btn blue" data-editor>Make your first video</a></div>
   </div>
 </section>
 
@@ -269,7 +411,7 @@
         <p class="quote">“Your work, in motion.”</p>
         <p class="muted">A motion editor for image showcases. Free, open source, and it runs entirely in your browser.</p>
       </div>
-      <div><h4>Product</h4><ul><li><a data-editor>Open the editor</a></li><li><a href="#features">Features</a></li><li><a href="#how">How it works</a></li><li><a href="#faq">FAQ</a></li></ul></div>
+      <div><h4>Product</h4><ul><li><a data-editor>Launch Kinet</a></li><li><a href="#features">Features</a></li><li><a href="#how">How it works</a></li><li><a href="#faq">FAQ</a></li></ul></div>
       <div><h4>Templates</h4><ul id="footGroups"></ul></div>
     </div>
     <div class="legal"><span>© <span data-year>2026</span> Kinet · MIT License</span><span class="ok">Runs locally. No cookies, no tracking.</span></div>

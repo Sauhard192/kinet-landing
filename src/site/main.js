@@ -107,7 +107,6 @@ if (!reduced) setInterval(() => { if (ratioStage.visible && !document.hidden) ne
 
 // ---------- made for: tinted live templates ----------
 $$(".person canvas").forEach((c) => new Stage(c, project(c.dataset.template), { fps: 30 }));
-$$(".p-tpl").forEach((el) => (el.textContent = `Shown: ${tag(el.dataset.for)}`));
 
 // ---------- templates gallery: all 60, live ----------
 const featured = ["Ring Orbit", "Sphere Wall", "Globe Gallery", "Cards Spiral", "Collage Reel", "Iso Cascade",
@@ -149,18 +148,24 @@ document.addEventListener("click", (e) => {
   $("#templates").scrollIntoView({ behavior: reduced ? "auto" : "smooth" });
 });
 
-// ---------- hero preview: starts tilted (top edge toward you), straightens as you scroll ----------
-// The angle follows the scroll position, eased every frame so it moves smoothly.
+// ---------- hero preview ----------
+// Desktop: starts tilted (top edge toward you) and straightens as you scroll, eased every frame.
+// Phones: no scroll tilt; a one-time entrance animation in CSS instead (see .window in styles.css).
 const heroWin = $(".hero .window");
+const phone = matchMedia("(max-width: 900px)");
 if (heroWin && !reduced) {
   const START = 16; // degrees
   let angle = START;
   tickers.push(() => {
+    if (phone.matches) { if (heroWin.style.transform) { heroWin.style.transform = ""; heroWin.style.boxShadow = ""; } return; }
     const end = Math.max(1, heroWin.offsetTop - innerHeight * 0.18); // fully straight once it's near the top
     const target = START * (1 - clamp(scrollY / end));
     angle += (target - angle) * 0.12;
     if (Math.abs(target - angle) < 0.01) angle = target;
     heroWin.style.transform = `perspective(1600px) rotateX(${(-angle).toFixed(3)}deg)`;
+    // the shadow follows the tilt: big and soft while lifted, small and tight once it settles
+    const k = angle / START, L = (a, b) => (a + (b - a) * k).toFixed(1);
+    heroWin.style.boxShadow = `0 ${L(1, 2)}px ${L(2, 4)}px #0000000f, 0 ${L(10, 70)}px ${L(24, 110)}px ${L(-10, -20)}px rgba(15,23,42,${L(0.22, 0.35)}), 0 ${L(18, 110)}px ${L(40, 160)}px ${L(-24, -50)}px rgba(22,104,242,${L(0.18, 0.35)})`;
   });
 }
 
@@ -206,3 +211,35 @@ if (!reduced && "IntersectionObserver" in window) {
 // ---------- closing section: animated shader background ----------
 const ctaEl = document.querySelector(".cta");
 if (ctaEl) ctaShader(ctaEl, { reduced });
+
+// ---------- Founders card: a launch post that types itself, posts, and gets reactions ----------
+const postEl = $(".post");
+if (postEl) {
+  const typed = $(".typed", postEl), counts = $$(".stat b", postEl);
+  const line = "v2 is live. Here's what's new \u2193";
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const final = () => { typed.textContent = line; postEl.classList.add("attached", "posted"); counts.forEach((b) => (b.textContent = Number(b.dataset.to).toLocaleString())); };
+  let seen = false;
+  new IntersectionObserver(([e]) => (seen = e.isIntersecting), { threshold: 0.3 }).observe(postEl);
+  async function run() {
+    for (;;) {
+      while (!seen || document.hidden) await wait(300);
+      postEl.classList.remove("attached", "posted", "pressing");
+      typed.textContent = ""; counts.forEach((b) => (b.textContent = "0"));
+      await wait(500);
+      for (const ch of line) { typed.textContent += ch; await wait(ch === " " ? 70 : 45 + Math.random() * 45); }
+      await wait(300); postEl.classList.add("attached");
+      await wait(700); postEl.classList.add("pressing");
+      await wait(160); postEl.classList.remove("pressing"); postEl.classList.add("posted");
+      const t0 = performance.now();
+      while (performance.now() - t0 < 1400) {
+        const k = 1 - Math.pow(1 - (performance.now() - t0) / 1400, 3);
+        counts.forEach((b) => (b.textContent = Math.round(b.dataset.to * k).toLocaleString()));
+        await wait(40);
+      }
+      counts.forEach((b) => (b.textContent = Number(b.dataset.to).toLocaleString()));
+      await wait(3200);
+    }
+  }
+  if (reduced) final(); else run();
+}
