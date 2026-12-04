@@ -124,8 +124,8 @@ slidesEl.addEventListener("click", (e) => {
   const el = e.target.closest(".slide"); if (!el || el.classList.contains("c")) return;
   touched = true; go(idx + +el.dataset.k);
 });
-$$(".tab").forEach((tab) => tab.addEventListener("click", () => {
-  $$(".tab").forEach((t) => t.setAttribute("aria-selected", t === tab));
+$$("#show .tab").forEach((tab) => tab.addEventListener("click", () => {
+  $$("#show .tab").forEach((t) => t.setAttribute("aria-selected", t === tab));
   touched = true; setIdx = +tab.dataset.set; go(0);
 }));
 $("#ratioChips").addEventListener("click", (e) => {
@@ -136,6 +136,18 @@ $("#ratioChips").addEventListener("click", (e) => {
 let showVisible = false;
 new IntersectionObserver(([e]) => (showVisible = e.isIntersecting), { threshold: 0.4 }).observe($("#show"));
 if (!reduced) setInterval(() => { if (showVisible && !touched && !document.hidden) go(idx + 1); }, 6500);
+
+// ---------- the editor: real screenshots, one tab each ----------
+const shotCaps = {
+  editor: "The whole editor on one screen. Every change previews instantly.",
+  search: "Press ⌘K to search all sixty templates without leaving the keyboard.",
+  export: "MP4 or WebM, 720p to 4K, 30 or 60 fps, looped up to four times.",
+};
+$$(".shot .tab").forEach((tab) => tab.addEventListener("click", () => {
+  $$(".shot .tab").forEach((t) => t.setAttribute("aria-selected", t === tab));
+  $$(".shot img").forEach((img) => (img.hidden = img.dataset.shot !== tab.dataset.shot));
+  $("#shotCap").textContent = shotCaps[tab.dataset.shot];
+}));
 
 // ---------- how it works: one pinned scene, scroll drives Drop → Pick → Export ----------
 const scene = $("#scene"), pin = $(".pin", scene);

@@ -31,7 +31,6 @@
   <symbol id="i-out" viewBox="0 0 16 16"><path d="M5 11 11 5M6 5h5v5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-left" viewBox="0 0 16 16"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-right" viewBox="0 0 16 16"><path d="m6 3 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-  <symbol id="i-gh" viewBox="0 0 16 16"><path fill="currentColor" d="M8 0a8 8 0 0 0-2.53 15.59c.4.07.55-.17.55-.38v-1.34c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.06-.49.06-.49.8.06 1.23.83 1.23.83.71 1.22 1.87.87 2.33.66.07-.52.28-.87.5-1.07-1.78-.2-3.65-.89-3.65-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 8 0Z"/></symbol>
 </svg>
 
 <div class="announce">
@@ -44,10 +43,9 @@
   <div class="frame">
     <a class="brand" href="#top" aria-label="Kinet home"><img src="/favicon.svg" alt="" width="24" height="24" />kinet</a>
     <nav class="links" aria-label="Main">
-      <a href="#how">How it works</a><a href="#templates">Templates</a><a href="#properties">Properties</a><a href="#privacy">Privacy</a><a href="#faq">FAQ</a>
+      <a href="#editor">Editor</a><a href="#how">How it works</a><a href="#templates">Templates</a><a href="#properties">Properties</a><a href="#privacy">Privacy</a><a href="#faq">FAQ</a>
     </nav>
     <div class="btns">
-      <a class="btn sm" href="https://github.com/Sauhard192/kinet" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-gh"/></svg>GitHub</a>
       <a class="btn sm dark" data-editor>Open editor</a>
     </div>
   </div>
@@ -111,6 +109,29 @@
     <div class="fact"><b>MIT</b><span>open source license</span></div>
   </div>
 </div>
+
+<!-- ============ THE EDITOR (real screenshots) ============ -->
+<section class="band" id="editor">
+  <div class="frame sec">
+    <div class="head">
+      <div><span class="eyebrow">The editor</span><h2>A real editor, not a one-click generator</h2></div>
+      <p class="lead">Templates on the left, your stage in the middle, properties on the right. Search all sixty templates from the keyboard, then export when it looks right.</p>
+    </div>
+    <div class="shot">
+      <div class="tabs" role="tablist" aria-label="Editor screens">
+        <button class="tab" role="tab" aria-selected="true" data-shot="editor">Editor</button>
+        <button class="tab" role="tab" aria-selected="false" data-shot="search">Template search</button>
+        <button class="tab" role="tab" aria-selected="false" data-shot="export">Export</button>
+      </div>
+      <figure>
+        <img data-shot="editor" src="/assets/images/app/editor-1200.webp" srcset="/assets/images/app/editor-1200.webp 1200w, /assets/images/app/editor-2400.webp 2400w" sizes="(max-width: 1264px) 100vw, 1200px" width="2400" height="1500" loading="lazy" decoding="async" alt="The Kinet editor: template list on the left, Ring Orbit playing on the stage, properties and media slots on the right" />
+        <img data-shot="search" hidden src="/assets/images/app/search-1200.webp" srcset="/assets/images/app/search-1200.webp 1200w, /assets/images/app/search-2400.webp 2400w" sizes="(max-width: 1264px) 100vw, 1200px" width="2400" height="1500" loading="lazy" decoding="async" alt="Template search in Kinet: a command palette listing templates with their groups" />
+        <img data-shot="export" hidden src="/assets/images/app/export-1200.webp" srcset="/assets/images/app/export-1200.webp 1200w, /assets/images/app/export-2400.webp 2400w" sizes="(max-width: 1264px) 100vw, 1200px" width="2400" height="1500" loading="lazy" decoding="async" alt="Kinet's Export Video dialog: MP4 or WebM, 720p to 4K, 30 or 60 fps, one to four loops" />
+        <figcaption id="shotCap">The whole editor on one screen. Every change previews instantly.</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
 
 <!-- ============ HOW IT WORKS (scroll-driven editor) ============ -->
 <section class="band" id="how">
@@ -228,7 +249,6 @@
     <div class="strip">
       <div class="thumbs"><div class="art" data-ph="8"></div><div class="art" data-ph="1"></div><div class="art" data-ph="5"></div></div>
       <div><b>Built on Three.js and Canvas 2D</b><span>Ten templates use real 3D meshes and a perspective camera. The other fifty are hand-tuned 2D motion.</span></div>
-      <a class="btn sm" href="https://github.com/Sauhard192/kinet" target="_blank" rel="noopener">Read the source</a>
     </div>
   </div>
 </section>
@@ -281,7 +301,7 @@
             <ellipse cx="140" cy="75" rx="9" ry="45"/><ellipse cx="30" cy="75" rx="9" ry="45"/>
           </svg>
         </div>
-        <div class="card-cap"><span>Open source</span><p>MIT licensed. Read, fork or host every line yourself, on GitHub.</p></div>
+        <div class="card-cap"><span>Open source</span><p>MIT licensed, so anyone can read the code, fork it or host their own copy.</p></div>
       </article>
     </div>
   </div>
@@ -293,7 +313,7 @@
     <div class="faq">
       <div>
         <h2>Questions, answered</h2>
-        <p class="lead">Something else? <a href="https://github.com/Sauhard192/kinet/issues" target="_blank" rel="noopener">Open an issue on GitHub</a>.</p>
+        <p class="lead">Still curious? The quickest answer is to <a data-editor>open the editor</a> and try it.</p>
       </div>
       <div class="qa">
         <details open><summary>Is it really free?</summary><p>Yes. Every template and every export size is free, with no watermark and no account. Kinet is open source under the MIT license.</p></details>
@@ -313,7 +333,7 @@
   <div class="frame">
     <h2>Your work, in motion.</h2>
     <div class="btns">
-      <a class="btn" href="https://github.com/Sauhard192/kinet" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-gh"/></svg>Star on GitHub</a>
+      <a class="btn" href="#templates">Browse templates</a>
       <a class="btn dark" data-editor>Open the editor</a>
     </div>
   </div>
@@ -328,13 +348,8 @@
         <a class="brand" href="#top"><img src="/favicon.svg" alt="" width="24" height="24" />kinet</a>
         <p>A motion editor for image showcases. Free, open source, and it runs entirely in your browser.</p>
       </div>
-      <div><h4>Product</h4><ul><li><a data-editor>Open the editor</a></li><li><a href="#how">How it works</a></li><li><a href="#properties">Properties</a></li><li><a href="#privacy">Privacy</a></li><li><a href="#faq">FAQ</a></li></ul></div>
+      <div><h4>Product</h4><ul><li><a data-editor>Open the editor</a></li><li><a href="#editor">The editor</a></li><li><a href="#how">How it works</a></li><li><a href="#properties">Properties</a></li><li><a href="#privacy">Privacy</a></li><li><a href="#faq">FAQ</a></li></ul></div>
       <div><h4>Templates</h4><ul id="footGroups"></ul></div>
-      <div><h4>Project</h4><ul>
-        <li><a href="https://github.com/Sauhard192/kinet" target="_blank" rel="noopener">GitHub</a></li>
-        <li><a href="https://github.com/Sauhard192/kinet/issues" target="_blank" rel="noopener">Report an issue</a></li>
-        <li><a href="https://github.com/Sauhard192/kinet/blob/main/LICENSE" target="_blank" rel="noopener">MIT License</a></li>
-      </ul></div>
     </div>
     <div class="legal"><span>© <span id="year">2026</span> Kinet · MIT License</span><span class="ok">Runs locally. No cookies, no tracking.</span></div>
   </div>
