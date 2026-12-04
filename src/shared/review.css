@@ -1,5 +1,5 @@
 /* Review mode (local dev only) */
-#__review { --rv-blue: #1668f2; --rv-ink: #191918; font: 13px/1.45 Inter, system-ui, sans-serif; letter-spacing: -0.005em; }
+#__review { --rv-blue: #1668f2; --rv-ink: #191918; font: 13px/1.45 "Helvetica Neue", Helvetica, Arial, sans-serif; letter-spacing: -0.005em; }
 #__review button { font: inherit; cursor: pointer; }
 .reviewing, .reviewing * { cursor: crosshair !important; }
 .reviewing #__review, .reviewing #__review * { cursor: default !important; }

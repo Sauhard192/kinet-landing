@@ -1,6 +1,5 @@
 // Shared page code for the Kinet landing page. Every animated canvas is drawn
 // by Kinet's own render engine, vendored in src/engine by scripts/sync-engine.sh.
-import "./fonts.css";
 import { templates, groups, templateDefaults, ratios } from "../engine/model.js";
 import { draw, prepareRenderer } from "../engine/renderEngine.js";
 import { prepareMedia } from "../engine/renderer.js";
