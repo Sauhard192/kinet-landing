@@ -26,10 +26,26 @@ npm run sync-engine -- /path/to/Kinet
 
 This also copies the placeholder images and shrinks them to 960px wide (needs `cwebp`: `brew install webp`).
 
+## Two versions
+
+The site has two landing page designs, kept side by side while we iterate:
+
+| Page | Path | Design |
+| --- | --- | --- |
+| Chooser | `/` | Links to both, with a preview of each |
+| A · Editorial | `/a/` | Calm and ruled, after ElevenLabs. Live template carousel in the hero |
+| B · Bold | `/b/` | Big type and warm cards, after Notion. Editor video in the hero |
+
+A switch in the bottom-left corner of each version jumps to the same section in the other.
+
 ## Files
 
-- `index.html`: page markup and meta tags
-- `src/styles.css`: all styles
-- `src/main.js`: live canvases, hero carousel, scroll-driven editor demo, gallery filters
+- `index.html`: the version chooser
+- `a/index.html`, `src/a/main.js`, `src/a/styles.css`: version A
+- `b/index.html`, `src/b/main.js`, `src/b/styles.css`: version B
+- `src/shared/engine.js`: shared by both: engine setup, the canvas animation loop, the video loader, editor links and the A/B switch
+- `src/shared/fonts.css`, `src/shared/fonts/`: Inter, self-hosted
 - `src/engine/`: vendored Kinet engine (don't edit here, edit Kinet and re-sync)
-- `public/`: favicons, robots.txt, placeholder images
+- `public/`: favicons, robots.txt, placeholder images, the editor video, chooser previews
+
+To move a section from one version to the other, copy its `<section>` markup, its block in the stylesheet, and its block in `main.js` (each is marked with a `// ---------- name ----------` comment).

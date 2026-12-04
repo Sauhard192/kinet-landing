@@ -1,92 +1,12 @@
-// Kinet landing page. Every animated canvas on this page is drawn by Kinet's own
-// render engine, vendored in src/engine by scripts/sync-engine.sh.
+// Version A. Shared engine, canvas loop, video loader and the A/B switch live in src/shared/engine.js.
 import "./styles.css";
-import { templates, groups, templateDefaults, ratios } from "./engine/model.js";
-import { draw, prepareRenderer } from "./engine/renderEngine.js";
-import { prepareMedia } from "./engine/renderer.js";
-import { getTemplateControls } from "./engine/controls.js";
-import { usesThree } from "./engine/layout3d.js";
+import {
+  templates, groups, templateDefaults, prepareRenderer, getTemplateControls, usesThree,
+  EDITOR_URL, ph, reduced, $, $$, clamp, range, groupLabel, byName, is3D, tag, linkOut,
+  project, Stage, tickers, versionSwitch,
+} from "../shared/engine.js";
 
-const EDITOR_URL = "https://sauhard192.github.io/kinet/";
-const BASE = import.meta.env.BASE_URL;
-const ph = (n) => `${BASE}assets/images/placeholders/placeholder-${String(n).padStart(2, "0")}.webp`;
-const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-const $ = (s, el = document) => el.querySelector(s);
-const $$ = (s, el = document) => [...el.querySelectorAll(s)];
-const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
-const range = (v, a, b) => clamp((v - a) / (b - a));
-const groupLabel = (g) => (g.charAt(0) + g.slice(1).toLowerCase()).replace("3d", "3D");
-const byName = Object.fromEntries(templates.map((t, i) => [t.name, { ...t, n: String(i + 1).padStart(2, "0") }]));
-const is3D = (name) => usesThree({ template: name });
-const tag = (name) => `${byName[name].n} · ${name}${is3D(name) ? " · 3D" : ""}`;
-const linkOut = (a) => { a.href = EDITOR_URL; a.target = "_blank"; a.rel = "noopener"; };
-
-// A project in the same shape the editor uses. With no media, the engine falls
-// back to Kinet's placeholder images.
-function project(name, extra = {}) {
-  return { version: 2, name, template: name, ...templateDefaults(name), media: [], templateStates: {}, ...extra };
-}
-function nearestRatio(w, h) {
-  const a = w / h;
-  return Object.keys(ratios).reduce((best, k) =>
-    Math.abs(Math.log(ratios[k] / a)) < Math.abs(Math.log(ratios[best] / a)) ? k : best,
-  );
-}
-
-// ---------- stages: one canvas each, all drawn from a single animation loop ----------
-const stages = new Set();
-class Stage {
-  constructor(canvas, proj, { fps = 60, time } = {}) {
-    Object.assign(this, { canvas, ctx: canvas.getContext("2d"), fps, time, visible: false, ready: false, last: 0, token: 0 });
-    this.set(proj);
-    new ResizeObserver(() => this.resize()).observe(canvas);
-    new IntersectionObserver(([e]) => (this.visible = e.isIntersecting), { rootMargin: "120px" }).observe(canvas);
-    stages.add(this);
-  }
-  set(proj) {
-    this.project = proj;
-    if (this.canvas.width > 1) proj.ratio = nearestRatio(this.canvas.width, this.canvas.height);
-    this.ready = false;
-    const token = ++this.token;
-    prepareRenderer(proj)
-      .then(() => { if (token === this.token) { this.ready = true; this.dirty = true; } })
-      .catch(() => (this.canvas.title = "3D preview unavailable in this browser"));
-  }
-  resize() {
-    const r = this.canvas.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2);
-    const w = Math.max(1, Math.round(r.width * d)), h = Math.max(1, Math.round(r.height * d));
-    if (w !== this.canvas.width || h !== this.canvas.height) { this.canvas.width = w; this.canvas.height = h; }
-    this.project.ratio = nearestRatio(w, h);
-    this.dirty = true;
-  }
-  frame(now) {
-    if (!this.visible || !this.ready) return;
-    if (reduced && !this.dirty) return;
-    if (!this.dirty && now - this.last < 1000 / this.fps - 2) return;
-    this.last = now;
-    this.dirty = false;
-    const d = this.project.duration;
-    const t = this.time ? this.time(now) : reduced ? 2 : now / 1000;
-    try {
-      draw(this.ctx, this.canvas.width, this.canvas.height, this.project, ((t % d) + d) % d);
-    } catch { this.dirty = true; } // the 3D renderer can still be loading
-  }
-}
-const tickers = [];
-(function loop(now) {
-  if (!document.hidden) {
-    for (const f of tickers) f(now);
-    for (const s of stages) s.frame(now);
-  }
-  requestAnimationFrame(loop);
-})(performance.now());
-prepareMedia(project("Ring Orbit")).then(() => stages.forEach((s) => (s.dirty = true)));
-
-// ---------- static bits ----------
-let seq = 0;
-$$(".art").forEach((el) => (el.style.backgroundImage = `url(${ph(el.dataset.ph ? +el.dataset.ph : (seq++ % 9) + 1)})`));
-$$("[data-editor]").forEach(linkOut);
-$("#year").textContent = new Date().getFullYear();
+versionSwitch("a");
 
 // ---------- hero carousel: three families of live templates ----------
 const sets = [
@@ -136,18 +56,6 @@ $("#ratioChips").addEventListener("click", (e) => {
 let showVisible = false;
 new IntersectionObserver(([e]) => (showVisible = e.isIntersecting), { threshold: 0.4 }).observe($("#show"));
 if (!reduced) setInterval(() => { if (showVisible && !touched && !document.hidden) go(idx + 1); }, 6500);
-
-// ---------- the editor: real screenshots, one tab each ----------
-const shotCaps = {
-  editor: "The whole editor on one screen. Every change previews instantly.",
-  search: "Press ⌘K to search all sixty templates without leaving the keyboard.",
-  export: "MP4 or WebM, 720p to 4K, 30 or 60 fps, looped up to four times.",
-};
-$$(".shot .tab").forEach((tab) => tab.addEventListener("click", () => {
-  $$(".shot .tab").forEach((t) => t.setAttribute("aria-selected", t === tab));
-  $$(".shot img").forEach((img) => (img.hidden = img.dataset.shot !== tab.dataset.shot));
-  $("#shotCap").textContent = shotCaps[tab.dataset.shot];
-}));
 
 // ---------- how it works: one pinned scene, scroll drives Drop → Pick → Export ----------
 const scene = $("#scene"), pin = $(".pin", scene);
