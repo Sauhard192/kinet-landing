@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://sauhard192.github.io/kinet-landing/sitemap.xml

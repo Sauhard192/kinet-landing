@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Kinet: turn your images into motion videos, free in your browser</title>
+<meta name="description" content="Kinet turns your images into animated showcase videos. 60 live templates, 10 in real 3D, export MP4 or WebM up to 4K at 60fps. Free, open source, no account, nothing uploaded." />
+<meta name="theme-color" content="#fbfbfa" />
+<meta name="color-scheme" content="light" />
+<link rel="canonical" href="https://sauhard192.github.io/kinet-landing/" />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://sauhard192.github.io/kinet-landing/" />
+<meta property="og:site_name" content="Kinet" />
+<meta property="og:title" content="Kinet: your images, set in motion" />
+<meta property="og:description" content="60 animated templates, real-time preview and 4K export, running entirely in your browser. Free and open source." />
+<meta property="og:image" content="https://sauhard192.github.io/kinet/og-image.jpg" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="640" />
+<meta property="og:image:alt" content="Kinet: glowing image cards arranged in a cross on a blue gradient" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="icon" href="/favicon.ico" sizes="32x32" />
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+<script type="module" src="/src/main.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<!-- shared icons -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-out" viewBox="0 0 16 16"><path d="M5 11 11 5M6 5h5v5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-left" viewBox="0 0 16 16"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-right" viewBox="0 0 16 16"><path d="m6 3 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-gh" viewBox="0 0 16 16"><path fill="currentColor" d="M8 0a8 8 0 0 0-2.53 15.59c.4.07.55-.17.55-.38v-1.34c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.06-.49.06-.49.8.06 1.23.83 1.23.83.71 1.22 1.87.87 2.33.66.07-.52.28-.87.5-1.07-1.78-.2-3.65-.89-3.65-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 8 0Z"/></symbol>
+</svg>
+
+<div class="announce">
+  <span class="tag">3D</span>
+  <span>Ten Kinet templates render in real 3D, with Three.js.</span>
+  <a class="btn" href="#templates" data-filter="3D &amp; PERSPECTIVE">See them</a>
+</div>
+
+<header class="nav">
+  <div class="frame">
+    <a class="brand" href="#top" aria-label="Kinet home"><img src="/favicon.svg" alt="" width="24" height="24" />kinet</a>
+    <nav class="links" aria-label="Main">
+      <a href="#how">How it works</a><a href="#templates">Templates</a><a href="#properties">Properties</a><a href="#privacy">Privacy</a><a href="#faq">FAQ</a>
+    </nav>
+    <div class="btns">
+      <a class="btn sm" href="https://github.com/Sauhard192/kinet" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-gh"/></svg>GitHub</a>
+      <a class="btn sm dark" data-editor>Open editor</a>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+
+<!-- ============ HERO ============ -->
+<section id="top">
+  <div class="frame hero">
+    <div class="head">
+      <div>
+        <h1>Your images,<br />set in motion</h1>
+        <div class="btns"><a class="btn dark" data-editor>Open the editor</a><a class="btn" href="#templates">Browse templates</a></div>
+      </div>
+      <p class="lead">Kinet turns a set of images into a polished showcase video. Pick from sixty animated templates, tune them live and export up to 4K, all inside your browser. Free, open source, and nothing gets uploaded.</p>
+    </div>
+
+    <div class="show" id="show">
+      <div class="tabs" role="tablist" aria-label="Template families">
+        <button class="tab" role="tab" aria-selected="true" data-set="0"><span class="dot" style="background:linear-gradient(135deg,#0b1a5c,#1e6bff)"></span>3D &amp; perspective</button>
+        <button class="tab" role="tab" aria-selected="false" data-set="1"><span class="dot" style="background:linear-gradient(135deg,#19e3ff,#1e6bff)"></span>Orbit &amp; flow</button>
+        <button class="tab" role="tab" aria-selected="false" data-set="2"><span class="dot" style="background:var(--export)"></span>Grids &amp; stacks</button>
+      </div>
+      <div class="carousel" role="tabpanel" aria-roledescription="carousel" aria-label="Live template previews">
+        <div class="slides" id="slides"></div>
+        <div class="caption">
+          <button class="arrow" id="prev" aria-label="Previous template"><svg><use href="#i-left"/></svg></button>
+          <div aria-live="polite"><a id="capName" data-editor>Ring Orbit</a><p id="capMeta">3D &amp; perspective</p></div>
+          <button class="arrow" id="next" aria-label="Next template"><svg><use href="#i-right"/></svg></button>
+        </div>
+      </div>
+      <div class="show-foot">
+        <div class="chips" id="ratioChips" role="group" aria-label="Frame ratio">
+          <span class="label">Frame</span>
+          <button class="chip" aria-pressed="true" data-r="16:9">16:9</button>
+          <button class="chip" aria-pressed="false" data-r="4:3">4:3</button>
+          <button class="chip" aria-pressed="false" data-r="1:1">1:1</button>
+          <button class="chip" aria-pressed="false" data-r="4:5">4:5</button>
+          <button class="chip" aria-pressed="false" data-r="9:16">9:16</button>
+        </div>
+        <a class="btn sm dark" data-editor>Open in editor</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FACTS ============ -->
+<section class="band">
+  <div class="frame"><div class="row-head"><p>Everything a showcase video needs, in one browser tab</p><a class="btn sm" href="#faq">Read the FAQ</a></div></div>
+</section>
+<div class="band">
+  <div class="frame facts">
+    <div class="fact"><b>60</b><span>animated templates</span></div>
+    <div class="fact"><b>10</b><span>rendered in real 3D</span></div>
+    <div class="fact"><b>4K</b><span>maximum export size</span></div>
+    <div class="fact"><b>60 fps</b><span>or 30, your choice</span></div>
+    <div class="fact"><b>MP4 · WebM</b><span>export formats</span></div>
+    <div class="fact"><b>6</b><span>frame ratios, 16:9 to 9:16</span></div>
+    <div class="fact"><b>0</b><span>files uploaded, ever</span></div>
+    <div class="fact"><b>MIT</b><span>open source license</span></div>
+  </div>
+</div>
+
+<!-- ============ HOW IT WORKS (scroll-driven editor) ============ -->
+<section class="band" id="how">
+  <div class="frame sec">
+    <div class="head">
+      <div><span class="eyebrow">How it works</span><h2>From a folder of images to a finished video</h2></div>
+      <p class="lead">Scroll to run the editor. Drop in images and the ring grows a card for each one. Switch templates and your images come along. Export renders every frame at an exact timestamp, so the video matches the preview.</p>
+    </div>
+    <div id="scene" data-step="0">
+      <div class="pin">
+        <ol id="steps">
+          <li><span class="num">01 · Drop</span><h3>Bring your work</h3><p>Drag in one image or fifty. Big files are re-encoded to WebP.</p><i><b></b></i></li>
+          <li><span class="num">02 · Pick</span><h3>Choose a motion</h3><p>Every template previews live with your own images.</p><i><b></b></i></li>
+          <li><span class="num">03 · Export</span><h3>Ship the video</h3><p>MP4 or WebM up to 4K at 60fps, frame by frame.</p><i><b></b></i></li>
+        </ol>
+        <div class="editor" aria-label="Kinet editor demo" role="img">
+          <div class="ed-head">
+            <span class="brand"><img src="/favicon.svg" alt="" width="20" height="20" />kinet</span>
+            <span class="title" id="edTitle">Ring Orbit</span>
+            <span class="pill">Save</span><span class="pill export" id="exportBtn">Export</span>
+          </div>
+          <div class="ed-body">
+            <div class="ed-side">
+              <div class="v-media">
+                <div class="cap"><span>Media</span><span id="mediaCount">6 / 12</span></div>
+                <div id="mediaSlots"></div>
+                <div class="dropzone">Drop images here</div>
+              </div>
+              <div class="v-tpl">
+                <div class="cap"><span>Templates · 60</span></div>
+                <div id="tplList"></div>
+              </div>
+            </div>
+            <div class="ed-stagewrap">
+              <div class="stage" id="heroBox"><span class="label" id="nowPlaying">01 · Ring Orbit · 3D</span><canvas id="heroCanvas"></canvas></div>
+            </div>
+            <div class="ed-side">
+              <div class="v-props">
+                <div class="cap"><span>Properties</span></div>
+                <div class="prop"><div class="row"><span>Ring tilt</span><span>-28°</span></div><input type="range" value="35" disabled tabindex="-1" aria-hidden="true" /></div>
+                <div class="prop"><div class="row"><span>Ring size</span><span>80%</span></div><input type="range" value="55" disabled tabindex="-1" aria-hidden="true" /></div>
+                <div class="prop"><div class="row"><span>Card size</span><span>21%</span></div><input type="range" value="20" disabled tabindex="-1" aria-hidden="true" /></div>
+                <div class="prop"><div class="row"><span>Corner radius</span><span>3%</span></div><input type="range" value="10" disabled tabindex="-1" aria-hidden="true" /></div>
+              </div>
+              <div class="v-export">
+                <div class="cap" style="margin-bottom:6px"><span>Export</span></div>
+                <div class="exrow"><span>Format</span><b>MP4</b></div>
+                <div class="exrow"><span>Resolution</span><b>4K</b></div>
+                <div class="exrow"><span>Frame rate</span><b>60 fps</b></div>
+                <div class="exrow"><span>Loops</span><b>1×</b></div>
+                <div class="bar2"><i id="exBar"></i></div>
+                <span id="exFrame">Frame 0 / 960</span>
+              </div>
+            </div>
+          </div>
+          <div class="ed-time">
+            <span class="play"><svg viewBox="0 0 10 10"><rect x="1.5" y="1" width="2.4" height="8" rx=".6" fill="currentColor"/><rect x="6.1" y="1" width="2.4" height="8" rx=".6" fill="currentColor"/></svg></span>
+            <div class="track"><div class="fill" id="heroFill"></div><div class="knob" id="heroHead"></div></div>
+            <span id="heroTime">00.0s / 16.0s</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PROPERTIES (bento) ============ -->
+<section class="band" id="properties">
+  <div class="frame sec">
+    <div class="head">
+      <div>
+        <span class="eyebrow">Properties</span>
+        <h2>Tune every motion until it feels right</h2>
+        <div class="btns"><a class="btn dark" data-editor>Open the editor</a></div>
+      </div>
+      <p class="lead">Each template has its own controls, from ring tilt to card size, plus shared settings for timing, background and frame ratio. Every change plays back the moment you make it.</p>
+    </div>
+    <div class="bento">
+      <article class="card big">
+        <div class="card-vis tune-vis">
+          <div class="stage"><span class="label">01 · Ring Orbit · 3D</span><canvas id="tuneCanvas" role="img" aria-label="Ring Orbit template, live"></canvas></div>
+          <div class="sliders" id="tuneSliders"><span class="cap">Properties</span></div>
+        </div>
+        <div class="card-cap"><span>Live properties</span><p>These are Ring Orbit's real controls, with the same ranges as the editor. Go ahead, drag them.</p></div>
+      </article>
+      <article class="card big">
+        <div class="card-vis bg-vis">
+          <div class="stage"><span class="label" id="bgLabel">07 · Cards Spiral · 3D</span><canvas id="bgCanvas" role="img" aria-label="Cards Spiral template, live"></canvas></div>
+          <div class="swatches" id="swatches" role="group" aria-label="Background">
+            <button aria-pressed="true" data-i="0" aria-label="Near-black" style="background:#101014"></button>
+            <button aria-pressed="false" data-i="1" aria-label="Off-white" style="background:#f4f4f4"></button>
+            <button aria-pressed="false" data-i="2" aria-label="Blue gradient" style="background:linear-gradient(135deg,#0b1a5c,#1e6bff)"></button>
+            <button aria-pressed="false" data-i="3" aria-label="Orange gradient" style="background:var(--export)"></button>
+          </div>
+        </div>
+        <div class="card-cap"><span>Backgrounds</span><p>A solid colour, a gradient or an image behind any template, with optional text and a logo on top.</p></div>
+      </article>
+      <article class="card">
+        <div class="ic"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="2" y="3.5" width="14" height="11" rx="2"/><path d="M2 7h14M6 3.5V7M12 3.5V7"/></svg></div>
+        <div class="card-cap"><span>Formats</span><p>Export MP4 or WebM at 720p, 1080p, 2K or 4K.</p></div>
+      </article>
+      <article class="card">
+        <div class="ic"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="9" cy="9" r="6.5"/><path d="M9 5v4l2.5 1.5"/></svg></div>
+        <div class="card-cap"><span>Frame-exact</span><p>30 or 60fps, every frame rendered at an exact timestamp, looped one to four times.</p></div>
+      </article>
+      <article class="card">
+        <div class="ic"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M2.5 5.5a1.5 1.5 0 0 1 1.5-1.5h3l1.5 1.5H14a1.5 1.5 0 0 1 1.5 1.5v6A1.5 1.5 0 0 1 14 14.5H4A1.5 1.5 0 0 1 2.5 13Z"/></svg></div>
+        <div class="card-cap"><span>Projects</span><p>Autosaved in your browser, with undo and redo. Back any project up as a <code>.kinet.json</code> file.</p></div>
+      </article>
+      <article class="card">
+        <div class="ic"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="2.5" y="2.5" width="13" height="13" rx="2"/><circle cx="6.5" cy="6.5" r="1.3"/><path d="m2.5 12.5 3.8-3.8 3.2 3.2 2-2 3.5 3.5"/></svg></div>
+        <div class="card-cap"><span>Media</span><p>Drag cards to reorder, double-click to replace. Large images are re-encoded to WebP on the way in.</p></div>
+      </article>
+    </div>
+    <div class="strip">
+      <div class="thumbs"><div class="art" data-ph="8"></div><div class="art" data-ph="1"></div><div class="art" data-ph="5"></div></div>
+      <div><b>Built on Three.js and Canvas 2D</b><span>Ten templates use real 3D meshes and a perspective camera. The other fifty are hand-tuned 2D motion.</span></div>
+      <a class="btn sm" href="https://github.com/Sauhard192/kinet" target="_blank" rel="noopener">Read the source</a>
+    </div>
+  </div>
+</section>
+
+<!-- ============ TEMPLATES ============ -->
+<section class="band" id="templates">
+  <div class="frame sec">
+    <div class="head">
+      <div><span class="eyebrow">Templates</span><h2>Sixty motions, and every preview is live</h2></div>
+      <p class="lead">Nothing here is a video. Each tile is drawn in real time by Kinet's own engine, with the same placeholder images the editor starts with. Pick one and it opens in the editor.</p>
+    </div>
+    <div class="seg" id="filters" role="group" aria-label="Filter templates"></div>
+    <div id="gallery"></div>
+    <div class="gallery-foot"><span id="galleryCount" aria-live="polite"></span><a class="btn dark" data-editor>Open the editor</a></div>
+  </div>
+</section>
+
+<!-- ============ PRIVACY ============ -->
+<section class="band" id="privacy">
+  <div class="frame sec">
+    <div class="head">
+      <div><span class="eyebrow">Privacy</span><h2>Private by design</h2></div>
+      <p class="lead">Kinet has no backend. It renders and encodes inside the tab, and projects are kept in your browser's own storage.</p>
+    </div>
+    <div class="trio">
+      <article class="card">
+        <div class="card-vis">
+          <svg viewBox="0 0 170 150" aria-hidden="true">
+            <path d="M52 40 85 22l33 18v38l-33 18-33-18Z"/><path d="M52 40l33 18 33-18M85 58v38"/>
+            <path class="d" d="M52 78 85 60l33 18M85 22v38"/>
+            <path d="M30 120h110" /><path class="d" d="M85 96v24"/><circle cx="85" cy="120" r="2.5"/>
+          </svg>
+        </div>
+        <div class="card-cap"><span>Nothing uploaded</span><p>Images are read from your disk and rendered in the tab. They never touch a server.</p></div>
+      </article>
+      <article class="card">
+        <div class="card-vis">
+          <svg viewBox="0 0 170 150" aria-hidden="true">
+            <circle cx="85" cy="75" r="52"/><circle cx="92" cy="75" r="44"/><circle cx="99" cy="75" r="36"/><circle cx="106" cy="75" r="28"/><circle cx="113" cy="75" r="20"/>
+            <circle class="d" cx="85" cy="75" r="62"/>
+          </svg>
+        </div>
+        <div class="card-cap"><span>No account</span><p>Open the page and start. There is nothing to sign up for and nothing to log in to.</p></div>
+      </article>
+      <article class="card">
+        <div class="card-vis">
+          <svg viewBox="0 0 170 150" aria-hidden="true">
+            <path d="M24 75h122"/><path class="d" d="M85 18v114"/>
+            <path d="M85 75 140 30M85 75l55 45M85 75 30 30M85 75l-55 45"/>
+            <ellipse cx="140" cy="75" rx="9" ry="45"/><ellipse cx="30" cy="75" rx="9" ry="45"/>
+          </svg>
+        </div>
+        <div class="card-cap"><span>Open source</span><p>MIT licensed. Read, fork or host every line yourself, on GitHub.</p></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FAQ ============ -->
+<section class="band" id="faq">
+  <div class="frame sec">
+    <div class="faq">
+      <div>
+        <h2>Questions, answered</h2>
+        <p class="lead">Something else? <a href="https://github.com/Sauhard192/kinet/issues" target="_blank" rel="noopener">Open an issue on GitHub</a>.</p>
+      </div>
+      <div class="qa">
+        <details open><summary>Is it really free?</summary><p>Yes. Every template and every export size is free, with no watermark and no account. Kinet is open source under the MIT license.</p></details>
+        <details><summary>Do my images get uploaded?</summary><p>No. Everything happens in your browser tab. Your images and projects never leave your device.</p></details>
+        <details><summary>Where are my projects saved?</summary><p>In your browser's storage (IndexedDB). Export a <code>.kinet.json</code> backup to move a project to another browser or computer.</p></details>
+        <details><summary>What can I export?</summary><p>MP4 or WebM at 720p, 1080p, 2K or 4K, at 30 or 60fps, looped one to four times.</p></details>
+        <details><summary>Which browsers work?</summary><p>A recent desktop browser with WebGL. The 3D templates need it; the rest run on Canvas 2D.</p></details>
+        <details><summary>Can I use videos as input?</summary><p>Not yet. Kinet works with images today.</p></details>
+        <details><summary>Does it work on my phone?</summary><p>Kinet is built for desktop first. On small screens, Templates and Properties open as drawers.</p></details>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CTA ============ -->
+<section class="band cta">
+  <div class="frame">
+    <h2>Your work, in motion.</h2>
+    <div class="btns">
+      <a class="btn" href="https://github.com/Sauhard192/kinet" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-gh"/></svg>Star on GitHub</a>
+      <a class="btn dark" data-editor>Open the editor</a>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="band">
+  <div class="frame">
+    <div class="foot">
+      <div>
+        <a class="brand" href="#top"><img src="/favicon.svg" alt="" width="24" height="24" />kinet</a>
+        <p>A motion editor for image showcases. Free, open source, and it runs entirely in your browser.</p>
+      </div>
+      <div><h4>Product</h4><ul><li><a data-editor>Open the editor</a></li><li><a href="#how">How it works</a></li><li><a href="#properties">Properties</a></li><li><a href="#privacy">Privacy</a></li><li><a href="#faq">FAQ</a></li></ul></div>
+      <div><h4>Templates</h4><ul id="footGroups"></ul></div>
+      <div><h4>Project</h4><ul>
+        <li><a href="https://github.com/Sauhard192/kinet" target="_blank" rel="noopener">GitHub</a></li>
+        <li><a href="https://github.com/Sauhard192/kinet/issues" target="_blank" rel="noopener">Report an issue</a></li>
+        <li><a href="https://github.com/Sauhard192/kinet/blob/main/LICENSE" target="_blank" rel="noopener">MIT License</a></li>
+      </ul></div>
+    </div>
+    <div class="legal"><span>© <span id="year">2026</span> Kinet · MIT License</span><span class="ok">Runs locally. No cookies, no tracking.</span></div>
+  </div>
+</footer>
+
+<noscript><style>.slides,#scene,#gallery,.bento .big{display:none}</style></noscript>
+</body>
+</html>
