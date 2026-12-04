@@ -42,8 +42,9 @@ function nearestRatio(w, h) {
 // ---------- stages: one canvas each, all drawn from a single animation loop ----------
 const stages = new Set();
 export class Stage {
-  constructor(canvas, proj, { fps = 60, time } = {}) {
-    Object.assign(this, { canvas, ctx: canvas.getContext("2d"), fps, time, visible: false, ready: false, last: 0, token: 0 });
+  // mono: draw plain grey cards instead of images, the way the editor's template thumbnails do
+  constructor(canvas, proj, { fps = 60, time, mono = false } = {}) {
+    Object.assign(this, { canvas, ctx: canvas.getContext("2d"), fps, time, mono, visible: false, ready: false, last: 0, token: 0 });
     this.set(proj);
     new ResizeObserver(() => this.resize()).observe(canvas);
     new IntersectionObserver(([e]) => (this.visible = e.isIntersecting), { rootMargin: "120px" }).observe(canvas);
@@ -74,7 +75,7 @@ export class Stage {
     const d = this.project.duration;
     const t = this.time ? this.time(now) : reduced ? 2 : now / 1000;
     try {
-      draw(this.ctx, this.canvas.width, this.canvas.height, this.project, ((t % d) + d) % d);
+      draw(this.ctx, this.canvas.width, this.canvas.height, this.project, ((t % d) + d) % d, { mono: this.mono });
     } catch { this.dirty = true; } // the 3D renderer can still be loading
   }
 }

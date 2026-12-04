@@ -118,7 +118,7 @@ gallery.innerHTML = templates.map((t) => `
     <div class="meta"><span><span class="n">${byName[t.name].n}</span>${t.name}</span>${is3D(t.name) ? '<span class="tag3d">3D</span>' : '<svg class="open" width="14" height="14" aria-hidden="true"><use href="#i-out"/></svg>'}</div>
   </a>`).join("");
 $$(".tile", gallery).forEach((tile) => {
-  new Stage($("canvas", tile), project(tile.dataset.name), { fps: 24 });
+  new Stage($("canvas", tile), project(tile.dataset.name), { fps: 24, mono: true });
   linkOut(tile, tile.dataset.name);
 });
 const filters = [["Featured", ""], ["All 60", "*"], ...groups.map((g) => [groupLabel(g.name), g.name])];
