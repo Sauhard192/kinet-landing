@@ -88,7 +88,7 @@ export const tickers = [];
 })(performance.now());
 prepareMedia(project("Ring Orbit")).then(() => stages.forEach((s) => (s.dirty = true)));
 
-// ---------- page bits both versions have ----------
+// ---------- page bits ----------
 let seq = 0;
 $$(".art").forEach((el) => (el.style.backgroundImage = `url(${ph(el.dataset.ph ? +el.dataset.ph : (seq++ % 9) + 1)})`));
 $$("[data-editor]").forEach((a) => linkOut(a));

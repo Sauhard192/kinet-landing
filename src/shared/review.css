@@ -4,7 +4,7 @@
 .reviewing, .reviewing * { cursor: crosshair !important; }
 .reviewing #__review, .reviewing #__review * { cursor: default !important; }
 .reviewing #__review button, .reviewing #__review li[data-id] { cursor: pointer !important; }
-/* with a custom cursor (version B): crosshair on the page, the soft arrow over the comment UI */
+/* with the custom cursor: crosshair on the page, the soft arrow over the comment UI */
 .has-cursor.reviewing #__review, .has-cursor.reviewing #__review * { cursor: none !important; }
 
 .rv-bar { position: fixed; right: 16px; bottom: 16px; z-index: 2147483000; display: flex; gap: 4px; padding: 4px; background: var(--rv-ink); border-radius: 999px; box-shadow: 0 10px 30px -10px #0008; }

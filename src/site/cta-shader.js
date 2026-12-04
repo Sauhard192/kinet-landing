@@ -1,4 +1,4 @@
-// Pixel-art swimming pool for version B's closing section.
+// Pixel-art swimming pool for the landing page's closing section.
 //
 // Water: a real 2D wave simulation on the pool's pixel grid (CPU, a few thousand cells), so
 // ripples spread, bounce off the pool walls and cross each other. Your cursor trails through it
