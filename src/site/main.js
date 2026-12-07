@@ -31,9 +31,6 @@ if (!reduced) setInterval(() => {
   }, 300);
 }, 3000);
 
-// ---------- made for: tinted live templates ----------
-$$(".person canvas").forEach((c) => new Stage(c, project(c.dataset.template), { fps: 30 }));
-
 // ---------- examples: a carousel that slides as the page scrolls; it can be dragged too ----------
 const PHOTOS = (key, n = 6) => Array.from({ length: n }, (_, i) => asset(`assets/images/examples/${key}-${i + 1}.webp`));
 $$(".c-frame canvas").forEach((canvas) => {
@@ -142,35 +139,3 @@ if (!reduced && "IntersectionObserver" in window) {
 // ---------- closing section: animated shader background ----------
 const ctaEl = document.querySelector(".cta");
 if (ctaEl) ctaShader(ctaEl, { reduced });
-
-// ---------- Founders card: a launch post that types itself, posts, and gets reactions ----------
-const postEl = $(".post");
-if (postEl) {
-  const typed = $(".typed", postEl), counts = $$(".stat b", postEl);
-  const line = "v2 is live. Here's what's new \u2193";
-  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-  const final = () => { typed.textContent = line; postEl.classList.add("attached", "posted"); counts.forEach((b) => (b.textContent = Number(b.dataset.to).toLocaleString())); };
-  let seen = false;
-  new IntersectionObserver(([e]) => (seen = e.isIntersecting), { threshold: 0.3 }).observe(postEl);
-  async function run() {
-    for (;;) {
-      while (!seen || document.hidden) await wait(300);
-      postEl.classList.remove("attached", "posted", "pressing");
-      typed.textContent = ""; counts.forEach((b) => (b.textContent = "0"));
-      await wait(500);
-      for (const ch of line) { typed.textContent += ch; await wait(ch === " " ? 70 : 45 + Math.random() * 45); }
-      await wait(300); postEl.classList.add("attached");
-      await wait(700); postEl.classList.add("pressing");
-      await wait(160); postEl.classList.remove("pressing"); postEl.classList.add("posted");
-      const t0 = performance.now();
-      while (performance.now() - t0 < 1400) {
-        const k = 1 - Math.pow(1 - (performance.now() - t0) / 1400, 3);
-        counts.forEach((b) => (b.textContent = Math.round(b.dataset.to * k).toLocaleString()));
-        await wait(40);
-      }
-      counts.forEach((b) => (b.textContent = Number(b.dataset.to).toLocaleString()));
-      await wait(3200);
-    }
-  }
-  if (reduced) final(); else run();
-}
