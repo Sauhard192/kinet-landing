@@ -288,6 +288,7 @@ footer { padding: 64px 0 40px; }
   .facts { gap: 10px 22px; }
   .grid2, .people, .faq { grid-template-columns: 1fr; }
   .c-frame { height: min(340px, 46vh); }
+  .carousel { -webkit-mask-image: none; mask-image: none; }
   .c-track { column-gap: 14px; }
   .faq { gap: 28px; }
   .person { aspect-ratio: 5 / 4; }

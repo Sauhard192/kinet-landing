@@ -52,8 +52,8 @@ float bayer(vec2 p) {
 // Night palette: every pixel snaps to the nearest of these colours (pixel art).
 const int NPAL = 14;
 vec3 pal(int i) {
-  if (i == 0) return vec3(0.071, 0.047, 0.200);   // violet shadow
-  if (i == 1) return vec3(0.110, 0.094, 0.310);   // indigo
+  if (i == 0) return vec3(0.031, 0.067, 0.180);   // navy shadow
+  if (i == 1) return vec3(0.055, 0.110, 0.290);   // deep blue
   if (i == 2) return vec3(0.110, 0.169, 0.447);   // night blue
   if (i == 3) return vec3(0.086, 0.275, 0.588);   // royal blue
   if (i == 4) return vec3(0.059, 0.396, 0.651);   // pool blue
@@ -61,9 +61,9 @@ vec3 pal(int i) {
   if (i == 6) return vec3(0.129, 0.706, 0.765);   // turquoise (lamp light)
   if (i == 7) return vec3(0.420, 0.882, 0.835);   // aqua caustic
   if (i == 8) return vec3(0.800, 1.000, 0.957);   // lamp core
-  if (i == 9) return vec3(0.588, 0.561, 0.902);   // lavender (moonlight)
-  if (i == 10) return vec3(0.851, 0.831, 1.000);  // moon glint
-  if (i == 11) return vec3(0.302, 0.196, 0.447);  // dusk purple
+  if (i == 9) return vec3(0.557, 0.737, 0.918);   // pale sky blue (moonlight)
+  if (i == 10) return vec3(0.835, 0.922, 1.000);  // moon glint
+  if (i == 11) return vec3(0.149, 0.247, 0.420);  // dusk slate blue
   if (i == 12) return vec3(0.996, 0.769, 0.471);  // warm amber
   return vec3(1.000, 0.918, 0.761);               // warm highlight
 }
@@ -126,8 +126,8 @@ void main() {
   vec2 swell = vec2(sin(uv.y * 6.0 + t * 0.9) * side, cos(mx * 5.0 - t * 0.8)) * 0.0016;
   vec2 floorUv = uv + slope * 0.35 + swell;
 
-  // base water: violet-indigo at the deep end (top), blue and teal at the shallow end
-  vec3 deepC = vec3(0.110, 0.110, 0.360), midC = vec3(0.095, 0.235, 0.540), shallowC = vec3(0.060, 0.380, 0.620);
+  // base water: deep navy at the deep end (top), blue and teal at the shallow end
+  vec3 deepC = vec3(0.050, 0.120, 0.360), midC = vec3(0.095, 0.235, 0.540), shallowC = vec3(0.060, 0.380, 0.620);
   vec3 col = mix(shallowC, midC, smoothstep(0.0, 0.55, uv.y));
   col = mix(col, deepC, smoothstep(0.5, 1.0, uv.y));
 
@@ -136,7 +136,7 @@ void main() {
   vec2 g = abs(fract(tiles) - 0.5);
   col *= 1.0 - step(0.44, max(g.x, g.y)) * 0.28;
 
-  // lane lines: dark indigo stripes with the T at each end
+  // lane lines: dark navy stripes with the T at each end
   float laneW = 0.035, inLane = 0.0;
   for (int k = 0; k < 2; k++) {
     float ly = k == 0 ? 0.2 : 0.8;
@@ -144,7 +144,7 @@ void main() {
     float tee = step(abs(floorUv.y - ly), laneW * 2.0) * (step(abs(floorUv.x - 0.1), 0.012) + step(abs(floorUv.x - 0.9), 0.012));
     inLane = max(inLane, max(band, tee));
   }
-  col = mix(col, vec3(0.090, 0.070, 0.260), inLane * 0.85);
+  col = mix(col, vec3(0.040, 0.090, 0.260), inLane * 0.85);
 
   // calmer and a touch darker behind the headline
   float centre = exp(-pow((uv.y - 0.52) * 3.2, 2.0) - pow((uv.x - 0.5) * 2.3, 2.0));
@@ -164,10 +164,10 @@ void main() {
   // shadow from the side edges
   col *= 1.0 - 0.35 * smoothstep(edgeCols + 5.0, edgeCols, fromSide);
 
-  // lavender moonlight on the ripple crests
+  // pale blue moonlight on the ripple crests
   vec3 L = normalize(vec3((uSun - uv) * a, 0.9));
   float spec = pow(max(dot(n, normalize(L + vec3(0.0, 0.0, 1.0))), 0.0), 90.0);
-  col += vec3(0.60, 0.56, 0.95) * spec * smoothstep(0.006, 0.03, length(slope)) * 1.4;
+  col += vec3(0.62, 0.80, 0.98) * spec * smoothstep(0.006, 0.03, length(slope)) * 1.4;
 
   // the lamp fixtures themselves
   if (min(length(px - lampL * uRes), length(px - lampR * uRes)) < 2.3) col = vec3(0.85, 1.0, 0.96);
