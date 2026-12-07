@@ -92,11 +92,11 @@ void main() {
 
   // underwater lamps set into the side walls
   float edgeCols = 7.0;
-  vec2 lampL = vec2((edgeCols + 0.5) / uRes.x, 0.36), lampR = vec2(1.0 - (edgeCols + 0.5) / uRes.x, 0.64);
+  vec2 lampL = vec2((edgeCols + 0.5) / uRes.x, 0.5), lampR = vec2(1.0 - (edgeCols + 0.5) / uRes.x, 0.5);
   vec2 dl = (uv - lampL) * a, dr = (uv - lampR) * a;
   float lamp = exp(-dot(dl, dl) * 6.0) + exp(-dot(dr, dr) * 6.0);
-  // warm patio lights somewhere past the top-right corner
-  vec2 dw = (uv - vec2(0.8, 1.05)) * a;
+  // warm patio lights past both top corners (mirrored, so the pool stays symmetric)
+  vec2 dw = (vec2(0.5 + abs(uv.x - 0.5), uv.y) - vec2(0.8, 1.05)) * a;
   float warm = exp(-dot(dw, dw) * 5.0);
 
   // ---- tiled stone edge down the left and right sides, cool at night, catching the lamps
@@ -121,7 +121,9 @@ void main() {
   vec3 n = normalize(vec3(-slope * 6.0, 1.0));
 
   // ---- floor seen through the water (refracted by the waves plus a slow swell)
-  vec2 swell = vec2(sin(uv.y * 6.0 + t * 0.9), cos(uv.x * 5.0 - t * 0.8)) * 0.0016;
+  // everything below is mirrored across the centre line so the pool is symmetric
+  float side = sign(uv.x - 0.5), mx = abs(uv.x - 0.5);
+  vec2 swell = vec2(sin(uv.y * 6.0 + t * 0.9) * side, cos(mx * 5.0 - t * 0.8)) * 0.0016;
   vec2 floorUv = uv + slope * 0.35 + swell;
 
   // base water: violet-indigo at the deep end (top), blue and teal at the shallow end
@@ -130,7 +132,7 @@ void main() {
   col = mix(col, deepC, smoothstep(0.5, 1.0, uv.y));
 
   // tiles and grout
-  vec2 tiles = floorUv * a * 6.5;
+  vec2 tiles = (floorUv - 0.5) * a * 6.5;
   vec2 g = abs(fract(tiles) - 0.5);
   col *= 1.0 - step(0.44, max(g.x, g.y)) * 0.28;
 
@@ -149,7 +151,8 @@ void main() {
   col *= 1.0 - centre * 0.22;
 
   // turquoise lamp light, and caustics that are faint in the open and bright in the glow
-  float c = caustic(floorUv * a * 0.55 + vec2(0.0, uTime * 0.008), t);
+  vec2 cUv = vec2(0.5 + abs(floorUv.x - 0.5), floorUv.y);
+  float c = caustic(cUv * a * 0.55 + vec2(0.0, uTime * 0.008), t);
   col += vec3(0.05, 0.42, 0.42) * lamp * 0.85;
   col += vec3(0.30, 0.75, 0.68) * c * (0.22 + lamp * 1.1) * (1.0 - centre * 0.5);
   col += vec3(0.25, 0.55, 0.60) * max(-curve, 0.0) * 6.0 * (0.4 + lamp);
@@ -278,13 +281,14 @@ export function ctaShader(section, { reduced = false } = {}) {
     }
     // a light breeze: an occasional small ripple somewhere on the pool
     if (t > nextBreeze) {
-      poke(0.08 + Math.random() * 0.84, 0.1 + Math.random() * 0.8, 1.5, 0.09);
+      const bx = 0.08 + Math.random() * 0.42, by = 0.1 + Math.random() * 0.8;
+      poke(bx, by, 1.5, 0.09); poke(1 - bx, by, 1.5, 0.09); // mirrored pair
       nextBreeze = t + 4 + Math.random() * 4;
     }
   }
 
   // ---------- render ----------
-  const SUN = [0.86, 0.97]; // the moon, top right
+  const SUN = [0.5, 0.97]; // the moon, top centre
   function resize() {
     const r = canvas.getBoundingClientRect();
     const w = Math.max(16, Math.round(r.width / PIXEL)), h = Math.max(16, Math.round(r.height / PIXEL));

@@ -6,7 +6,7 @@ import { prepareMedia } from "../engine/renderer.js";
 import { getTemplateControls } from "../engine/controls.js";
 import { usesThree } from "../engine/layout3d.js";
 
-export { templates, groups, templateDefaults, prepareRenderer, getTemplateControls, usesThree };
+export { templates, groups, templateDefaults, prepareRenderer, prepareMedia, getTemplateControls, usesThree };
 
 export const EDITOR_URL = "https://sauhard192.github.io/kinet/";
 export const BASE = import.meta.env.BASE_URL;
