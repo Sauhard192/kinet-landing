@@ -1,10 +1,17 @@
-import { shadowStyle } from "./shadow.js";
+import { shadowSpreadFilter, shadowStyle } from "./shadow.js";
 import { cardAspect, centeredCrop, imageSize } from "./crop.js";
 import { settingsAt } from "./model.js";
 import { motionLayout } from "./motion/index.js";
+import { gifFrame, isGifCanvas, isGifSource, loadGif } from "./gif.js";
 const cache = new Map();
-function imageFor(src) {
+// With a `time`, an animated GIF gives the canvas showing its frame at that
+// time (see gif.js); otherwise, and while it decodes, its still image.
+function imageFor(src, time) {
   if (!src) return null;
+  if (time !== undefined && isGifSource(src)) {
+    const frame = gifFrame(src, time);
+    if (frame) return frame;
+  }
   if (!cache.has(src)) {
     const i = new Image();
     i.src = src;
@@ -13,30 +20,42 @@ function imageFor(src) {
   const i = cache.get(src);
   return i.complete && i.naturalWidth ? i : null;
 }
-// Pre-shrunk copies of each still image, each half the size of the last.
+// Photos (stills and GIF frames) as opposed to placeholder canvases.
+const isPhoto = (img) => img instanceof HTMLImageElement || isGifCanvas(img);
+// Pre-shrunk copies of each image, each half the size of the last.
 // Canvas drawImage samples a big image drawn small with a plain bilinear
 // filter, so thin bright details (lines, text, grain) skip pixels unevenly
 // and shimmer as a card moves. Drawing from the copy nearest the on-screen
 // size keeps every shrink under 2x, which the filter handles cleanly.
+// A GIF's canvas bumps `version` on each new frame; its copies are then
+// redrawn into the same canvases as they are needed.
 const mipCache = new WeakMap();
 function mipLevel(img, level) {
-  if (level <= 0 || !(img instanceof HTMLImageElement)) return img;
-  let levels = mipCache.get(img);
-  if (!levels) mipCache.set(img, (levels = [img]));
-  for (let k = levels.length; k <= level; k++) {
-    const prev = levels[k - 1],
+  if (level <= 0 || !isPhoto(img)) return img;
+  let mips = mipCache.get(img);
+  if (!mips) mipCache.set(img, (mips = { levels: [img], valid: 1, version: img.version }));
+  if (mips.version !== img.version) {
+    mips.version = img.version;
+    mips.valid = 1;
+  }
+  for (let k = mips.valid; k <= level; k++) {
+    const prev = mips.levels[k - 1],
       { width, height } = imageSize(prev);
     if (width < 16 || height < 16) return prev;
-    const next = document.createElement("canvas");
-    next.width = Math.max(1, Math.round(width / 2));
-    next.height = Math.max(1, Math.round(height / 2));
+    let next = mips.levels[k];
+    if (!next) {
+      next = mips.levels[k] = document.createElement("canvas");
+      next.width = Math.max(1, Math.round(width / 2));
+      next.height = Math.max(1, Math.round(height / 2));
+    }
     const g = next.getContext("2d");
+    g.clearRect(0, 0, next.width, next.height);
     g.imageSmoothingEnabled = true;
     g.imageSmoothingQuality = "high";
     g.drawImage(prev, 0, 0, next.width, next.height);
-    levels.push(next);
+    mips.valid = k + 1;
   }
-  return levels[level];
+  return mips.levels[level];
 }
 // Copy `crop` of `img` from the given pre-shrunk copy: [source, sx, sy, sw, sh].
 function cropFrom(img, level, crop) {
@@ -49,8 +68,9 @@ function cropFrom(img, level, crop) {
 }
 // Scratch layer for blending faded cards, reused by every card.
 let layer;
-// Layer for a faded bent card's slices (see render).
-let sliceLayer;
+// Layer for a faded bent card's slices (see render), and one for tinting
+// its shadow.
+let sliceLayer, tintLayer;
 // Draw the `crop` part of `img` into the (w × h) card at the origin. Between
 // two pre-shrunk sizes, blend the larger and smaller copy by how far the
 // on-screen size sits between them. Picking just one copy lets thin lines
@@ -60,7 +80,7 @@ function drawCard(ctx, img, crop, w, h, part = null) {
   const [fx, fy, fw, fh] = part || [0, 0, 1, 1],
     piece = { x: crop.x + fx * crop.width, y: crop.y + fy * crop.height, width: fw * crop.width, height: fh * crop.height },
     dest = [-w / 2 + fx * w, -h / 2 + fy * h, fw * w, fh * h];
-  if (!(img instanceof HTMLImageElement)) {
+  if (!isPhoto(img)) {
     ctx.drawImage(img, piece.x, piece.y, piece.width, piece.height, ...dest);
     return;
   }
@@ -87,6 +107,13 @@ function drawCard(ctx, img, crop, w, h, part = null) {
     ctx.drawImage(...far, ...dest);
     ctx.imageSmoothingQuality = "high";
     ctx.globalAlpha = alpha;
+    return;
+  }
+  // A faded strip of a card (bent cards draw as many strips) uses the nearer
+  // copy alone. Blending through the layer below costs a clear, two draws and
+  // a copy per strip, which made curved templates far too slow on phones.
+  if (part) {
+    ctx.drawImage(...(mix < 0.5 ? near : far), ...dest);
     return;
   }
   // Faded card: blend at full opacity on a layer in screen space, then copy
@@ -252,10 +279,10 @@ export function focusCards(cards, slot) {
   for (const card of cards) if (card.i !== slot) card.opacity *= FOCUS_DIM;
   return cards;
 }
-export function cardTexture(project, i, mono) {
+export function cardTexture(project, i, mono, time) {
   return mono
     ? sampleCard(i, true)
-    : imageFor(project.media[i % project.count]?.src) || sampleCard(i, false);
+    : imageFor(project.media[i % project.count]?.src, time) || sampleCard(i, false);
 }
 export function render(
   ctx,
@@ -284,7 +311,7 @@ export function render(
   }
   ctx.fillRect(0, 0, width, height);
   if (project.bgMode === "Image") {
-    let bg = imageFor(project.bgImage);
+    let bg = imageFor(project.bgImage, time);
     if (bg) cover(ctx, bg, 0, 0, width, height);
   }
   const unit = ((Math.min(width, height) / 10) * s.zoom) / 100;
@@ -298,24 +325,95 @@ export function render(
   hitboxes.length = 0;
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = "high";
-  // A faded bent card: its slices go on a layer at full opacity, then the
-  // layer goes down once at the card's opacity. Drawn faded one by one, the
-  // slices' overlapping edges would show as light hairlines.
+  // A faded or shaded card drawn in pieces (a bent card's slices or strips,
+  // marked by a shared `group`): the pieces go on a layer at full strength,
+  // then the card is shaded and laid down once at its opacity. Faded or
+  // shaded one by one, the pieces' overlapping edges show as stripes. Only
+  // the card's own area (`box`, in canvas pixels) is shaded, copied and
+  // cleared, which keeps the layer cheap and always clean between cards.
+  // With shadows on, the whole card's shadow is cast once from its finished
+  // outline; cast piece by piece, the pieces' seams show as lines.
   let fading = null;
+  const startLayer = (c, shade, cardShadow = null) => {
+    if (fading) return fading;
+    sliceLayer ??= document.createElement("canvas");
+    if (sliceLayer.width !== ctx.canvas.width || sliceLayer.height !== ctx.canvas.height) {
+      sliceLayer.width = ctx.canvas.width;
+      sliceLayer.height = ctx.canvas.height;
+    }
+    const g = sliceLayer.getContext("2d");
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.imageSmoothingEnabled = true;
+    g.imageSmoothingQuality = "high";
+    return (fading = { group: c.group, opacity: c.opacity, shade, shadow: cardShadow, g, box: [Infinity, Infinity, -Infinity, -Infinity] });
+  };
+  // Grow the layer's box by points (x, y) under transform m, plus a margin.
+  const growBox = (m, points, margin) => {
+    const box = fading.box;
+    for (const [u, v] of points) {
+      const px = m.a * u + m.c * v + m.e,
+        py = m.b * u + m.d * v + m.f;
+      box[0] = Math.min(box[0], px - margin);
+      box[1] = Math.min(box[1], py - margin);
+      box[2] = Math.max(box[2], px + margin);
+      box[3] = Math.max(box[3], py + margin);
+    }
+  };
   const settle = () => {
     if (!fading) return;
-    ctx.save();
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.globalAlpha = fading.opacity;
-    ctx.drawImage(sliceLayer, 0, 0);
-    ctx.restore();
+    const { g, box, opacity, shade, shadow: cast } = fading;
+    const x0 = Math.max(0, Math.floor(box[0])),
+      y0 = Math.max(0, Math.floor(box[1])),
+      bw = Math.min(sliceLayer.width, Math.ceil(box[2])) - x0,
+      bh = Math.min(sliceLayer.height, Math.ceil(box[3])) - y0;
+    if (bw > 0 && bh > 0) {
+      g.save();
+      g.setTransform(1, 0, 0, 1, 0, 0);
+      if (shade < 0.999) {
+        g.globalCompositeOperation = "source-atop";
+        g.fillStyle = `rgba(0,0,0,${1 - shade})`;
+        g.fillRect(x0, y0, bw, bh);
+        g.globalCompositeOperation = "source-over";
+      }
+      ctx.save();
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.globalAlpha = opacity;
+      if (cast?.spread) {
+        // Spread: tint the outline, then grow or shrink and blur it.
+        tintLayer ??= document.createElement("canvas");
+        if (tintLayer.width < bw || tintLayer.height < bh) {
+          tintLayer.width = Math.max(tintLayer.width, bw);
+          tintLayer.height = Math.max(tintLayer.height, bh);
+        }
+        const t = tintLayer.getContext("2d");
+        t.clearRect(0, 0, bw, bh);
+        t.drawImage(sliceLayer, x0, y0, bw, bh, 0, 0, bw, bh);
+        t.globalCompositeOperation = "source-in";
+        t.fillStyle = cast.rgba;
+        t.fillRect(0, 0, bw, bh);
+        t.globalCompositeOperation = "source-over";
+        ctx.filter = `${shadowSpreadFilter(cast.spread)} blur(${cast.blur}px)`;
+        ctx.drawImage(tintLayer, 0, 0, bw, bh, x0 + cast.x, y0 + cast.y, bw, bh);
+        ctx.filter = "none";
+      } else if (cast) {
+        // The card's own shadow falls beneath it as it is drawn.
+        ctx.shadowColor = cast.rgba;
+        ctx.shadowBlur = cast.blur;
+        ctx.shadowOffsetX = cast.x;
+        ctx.shadowOffsetY = cast.y;
+      }
+      ctx.drawImage(sliceLayer, x0, y0, bw, bh, x0, y0, bw, bh);
+      ctx.restore();
+      g.clearRect(x0, y0, bw, bh);
+      g.restore();
+    }
     fading = null;
   };
   for (const c of cards) {
     if (fading && c.group !== fading.group) settle();
     if (c.opacity < 0.001 || c.scale < 0.001 || c.clipW <= 0 || c.clipH <= 0)
       continue;
-    const img = cardTexture(project, c.i, mono);
+    const img = cardTexture(project, c.i, mono, time);
     const w = c.width * c.scale * unit,
       h =
         (c.surface && c.height
@@ -331,20 +429,10 @@ export function render(
     ctx.rotate(angle);
     if (c.quad) {
       if (c.group && c.opacity < 0.999) {
-        if (!fading) {
-          sliceLayer ??= document.createElement("canvas");
-          if (sliceLayer.width !== ctx.canvas.width || sliceLayer.height !== ctx.canvas.height) {
-            sliceLayer.width = ctx.canvas.width;
-            sliceLayer.height = ctx.canvas.height;
-          }
-          const g = sliceLayer.getContext("2d");
-          g.setTransform(1, 0, 0, 1, 0, 0);
-          g.clearRect(0, 0, sliceLayer.width, sliceLayer.height);
-          g.imageSmoothingEnabled = true;
-          g.imageSmoothingQuality = "high";
-          fading = { group: c.group, opacity: c.opacity, g };
-        }
-        const g = fading.g;
+        // Slices shade themselves; the layer only applies the opacity.
+        const g = startLayer(c, 1).g;
+        const W = ctx.canvas.width, H = ctx.canvas.height;
+        growBox({ a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 }, [[0, 0], [W, H]], 0);
         g.save();
         g.setTransform(ctx.getTransform());
         drawSlice(g, { ...c, opacity: 1 }, img, w, h, c.scale * unit, project.shadow && shadow);
@@ -354,94 +442,137 @@ export function render(
       hitboxes.push(hitboxFor(c, x, y, w, h, angle));
       continue;
     }
+    // Pieces of one faded or shaded card draw onto the shared layer instead.
+    let dc = ctx;
+    const layered = c.group != null && (c.opacity < 0.999 || c.shade < 0.999 || project.shadow);
+    if (layered) {
+      const m = ctx.getTransform();
+      ctx.restore();
+      dc = startLayer(c, c.shade, project.shadow ? shadow : null).g;
+      dc.save();
+      dc.setTransform(m);
+    }
     // Vertical shear (isometric faces): local (u, v) draws at (u, v + shear * u).
     // A full card matrix (isometric planes) takes precedence over plain shear.
     const local = c.matrix || (c.shear ? [1, c.shear, 0, 1] : null);
-    if (local) ctx.transform(local[0], local[1], local[2], local[3], 0, 0);
-    ctx.globalAlpha = c.opacity;
-    ctx.beginPath();
-    ctx.roundRect(
-      -w / 2,
-      -h / 2,
-      w,
-      h,
-      // A bent card's outline carries the rounded corners itself.
-      c.outline ? 0 : Math.min(w, h) * Math.min(0.5, s.radius / 100),
-    );
-    if (project.shadow) {
+    if (local) dc.transform(local[0], local[1], local[2], local[3], 0, 0);
+    dc.globalAlpha = layered ? 1 : c.opacity;
+    if (layered) {
+      const margin = project.shadow ? 3 * shadow.blur + Math.abs(shadow.x) + Math.abs(shadow.y) + (shadow.spread || 0) + 2 : 2;
+      growBox(dc.getTransform(), [[-w / 2, -h / 2], [w / 2, -h / 2], [w / 2, h / 2], [-w / 2, h / 2]], margin);
+    }
+    const left = c.clipX * w - w / 2,
+      top = c.clipY * h - h / 2,
+      cw = c.clipW * w,
+      ch = c.clipH * h;
+    // A bent card's outline carries the rounded corners itself.
+    const radius = c.outline ? 0 : Math.min(w, h) * Math.min(0.5, s.radius / 100);
+    // A strip of a card (bent cards are drawn as many strips; wipes show part
+    // of a card) draws only its own piece of the image and of the shadow.
+    const strip = !c.clipPoly && !c.diagonal &&
+      (c.clipX > 1e-4 || c.clipY > 1e-4 || c.clipX + c.clipW < 1 - 1e-4 || c.clipY + c.clipH < 1 - 1e-4);
+    if (project.shadow && !layered) {
+      dc.save();
+      if (strip) {
+        // The card's shadow, limited to this strip's band (open-ended on the
+        // card's outer sides, so the bands tile the plane) and kept outside
+        // the card. Each card's shadow is then drawn once in total, and never
+        // over its own neighbouring strips.
+        const far = 1e5,
+          x0 = c.clipX <= 1e-4 ? -far : left,
+          x1 = c.clipX + c.clipW >= 1 - 1e-4 ? far : left + cw,
+          y0 = c.clipY <= 1e-4 ? -far : top,
+          y1 = c.clipY + c.clipH >= 1 - 1e-4 ? far : top + ch;
+        dc.beginPath();
+        dc.rect(x0, y0, x1 - x0, y1 - y0);
+        dc.clip();
+        dc.beginPath();
+        dc.rect(-far, -far, 2 * far, 2 * far);
+        dc.roundRect(-w / 2, -h / 2, w, h, radius);
+        dc.clip("evenodd");
+      }
+      dc.beginPath();
+      dc.roundRect(-w / 2, -h / 2, w, h, radius);
       if (!shadow.spread) {
-        ctx.shadowColor = shadow.rgba;
-        ctx.shadowBlur = shadow.blur;
-        ctx.shadowOffsetX = shadow.x;
-        ctx.shadowOffsetY = shadow.y;
-        ctx.fillStyle = "#333";
-        ctx.fill();
+        dc.shadowColor = shadow.rgba;
+        dc.shadowBlur = shadow.blur;
+        dc.shadowOffsetX = shadow.x;
+        dc.shadowOffsetY = shadow.y;
+        dc.fillStyle = "#333";
+        dc.fill();
       } else {
         const sw = w + 2 * shadow.spread, sh = h + 2 * shadow.spread;
         if (sw > 0 && sh > 0) {
           const shape = new Path2D();
-          const radius = Math.max(0, Math.min(sw / 2, sh / 2,
-            Math.min(w, h) * Math.min(0.5, s.radius / 100) + shadow.spread));
-          shape.roundRect(-sw / 2, -sh / 2, sw, sh, radius);
-          ctx.save();
+          const r = Math.max(0, Math.min(sw / 2, sh / 2, radius + shadow.spread));
+          shape.roundRect(-sw / 2, -sh / 2, sw, sh, r);
+          dc.save();
           // Convert the screen-aligned offset into the card's rotated coordinates.
-          ctx.translate(shadow.x * Math.cos(angle) + shadow.y * Math.sin(angle),
+          dc.translate(shadow.x * Math.cos(angle) + shadow.y * Math.sin(angle),
             -shadow.x * Math.sin(angle) + shadow.y * Math.cos(angle));
-          ctx.filter = `blur(${shadow.blur}px)`;
-          ctx.fillStyle = shadow.rgba;
-          ctx.fill(shape);
-          ctx.restore();
+          dc.filter = `blur(${shadow.blur}px)`;
+          dc.fillStyle = shadow.rgba;
+          dc.fill(shape);
+          dc.restore();
         }
       }
+      dc.restore();
     }
-    ctx.clip();
+    dc.beginPath();
+    dc.roundRect(-w / 2, -h / 2, w, h, radius);
+    dc.clip();
     if (c.outline) {
       // Clip to the card's shared outline (card space before the matrix), so
       // every slice of a bent card follows one smooth edge.
       const [a, b, m, d] = local || [1, 0, 0, 1],
         det = a * d - b * m || 1;
-      ctx.beginPath();
+      dc.beginPath();
       c.outline.forEach(([px, py], k) => {
         const X = px * unit,
           Y = py * unit;
-        (k ? ctx.lineTo : ctx.moveTo).call(ctx, (d * X - m * Y) / det, (a * Y - b * X) / det);
+        (k ? dc.lineTo : dc.moveTo).call(dc, (d * X - m * Y) / det, (a * Y - b * X) / det);
       });
-      ctx.closePath();
-      ctx.clip();
+      dc.closePath();
+      dc.clip();
     }
-    ctx.shadowColor = "transparent";
-    const left = c.clipX * w - w / 2,
-      top = c.clipY * h - h / 2,
-      cw = c.clipW * w,
-      ch = c.clipH * h;
-    ctx.beginPath();
+    dc.shadowColor = "transparent";
+    dc.beginPath();
     if (c.clipPoly) {
       // Arbitrary convex clip, points in card-local fractions (0..1).
-      c.clipPoly.forEach(([px, py], k) => (k ? ctx.lineTo : ctx.moveTo).call(ctx, px * w - w / 2, py * h - h / 2));
-      ctx.closePath();
+      c.clipPoly.forEach(([px, py], k) => (k ? dc.lineTo : dc.moveTo).call(dc, px * w - w / 2, py * h - h / 2));
+      dc.closePath();
     } else if (c.diagonal) {
-      ctx.moveTo(-w / 2, -h / 2);
-      ctx.lineTo(-w / 2 + cw - c.diagonal * w, -h / 2);
-      ctx.lineTo(-w / 2 + cw, h / 2);
-      ctx.lineTo(-w / 2, h / 2);
-      ctx.closePath();
-    } else ctx.rect(left, top, cw, ch);
-    ctx.clip();
+      dc.moveTo(-w / 2, -h / 2);
+      dc.lineTo(-w / 2 + cw - c.diagonal * w, -h / 2);
+      dc.lineTo(-w / 2 + cw, h / 2);
+      dc.lineTo(-w / 2, h / 2);
+      dc.closePath();
+    } else dc.rect(left, top, cw, ch);
+    dc.clip();
     if (c.fill) {
       // A plain colour layer (e.g. a wipe's glowing edge), not an image card.
-      ctx.fillStyle = c.fill;
-      ctx.fillRect(-w / 2, -h / 2, w, h);
-      ctx.restore();
+      dc.fillStyle = c.fill;
+      dc.fillRect(-w / 2, -h / 2, w, h);
+      dc.restore();
       continue;
     }
     const dimensions = imageSize(img),
       crop = centeredCrop(dimensions.width, dimensions.height, w / h);
-    drawCard(ctx, img, crop, w, h);
-    if (c.shade < 1) {
-      ctx.fillStyle = `rgba(0,0,0,${1 - c.shade})`;
-      ctx.fillRect(-w / 2, -h / 2, w, h);
+    // A strip draws only its own piece of the image, plus a 2px margin so edge
+    // filtering and anti-aliasing still sample neighbouring pixels.
+    let part = null;
+    if (strip) {
+      const mx = 2 / Math.max(1, w), my = 2 / Math.max(1, h),
+        x0 = Math.max(0, c.clipX - mx), y0 = Math.max(0, c.clipY - my),
+        x1 = Math.min(1, c.clipX + c.clipW + mx), y1 = Math.min(1, c.clipY + c.clipH + my);
+      part = [x0, y0, x1 - x0, y1 - y0];
     }
-    ctx.restore();
+    drawCard(dc, img, crop, w, h, part);
+    if (c.shade < 1 && !layered) {
+      dc.fillStyle = `rgba(0,0,0,${1 - c.shade})`;
+      dc.fillRect(left, top, cw, ch);
+    }
+    dc.restore();
     hitboxes.push(hitboxFor(c, x, y, w, h, angle));
   }
   settle();
@@ -507,9 +638,13 @@ export async function prepareMedia(project) {
   ].filter(Boolean);
   await Promise.all(
     sources.map((src) => {
+      if (isGifSource(src)) loadGif(src);
       imageFor(src);
       const image = cache.get(src);
-      return image.decode().catch(() => {});
+      return Promise.all([
+        image.decode().catch(() => {}),
+        isGifSource(src) && loadGif(src),
+      ]);
     }),
   );
 }

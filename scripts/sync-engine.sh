@@ -8,7 +8,7 @@ SRC="$KINET/src/engine"
 DEST="$(dirname "$0")/../src/engine"
 rm -rf "$DEST" && mkdir -p "$DEST/motion"
 for f in renderEngine.js renderer.js layout3d.js threeRenderer.js model.js controls.js \
-         transitions.js shadow.js crop.js templateDefaults.json; do
+         transitions.js shadow.js crop.js gif.js templateDefaults.json; do
   cp "$SRC/$f" "$DEST/$f"
 done
 for f in "$SRC"/motion/*.js; do

@@ -80,6 +80,7 @@ function textureFor(image) {
     const texture = new THREE.CanvasTexture(image);
     texture.colorSpace = THREE.SRGBColorSpace;
     texture.anisotropy = anisotropy;
+    texture.userData.version = image.version;
     textures.set(image, texture);
     if (textures.size > 96) {
       const [old, tex] = textures.entries().next().value;
@@ -87,7 +88,13 @@ function textureFor(image) {
       textures.delete(old);
     }
   }
-  return textures.get(image);
+  const texture = textures.get(image);
+  // A GIF's canvas shows a new frame: upload it again.
+  if (texture.userData.version !== image.version) {
+    texture.userData.version = image.version;
+    texture.needsUpdate = true;
+  }
+  return texture;
 }
 function makeCard() {
   const material = new THREE.MeshBasicMaterial({
@@ -119,7 +126,14 @@ function makeCard() {
    float r=radius*min(aspect,1.0);
    vec2 q=abs((vMapUv-.5)*dimensions)-(dimensions*.5-r);
    float d=length(max(q,0.0))+min(max(q.x,q.y),0.0)-r;
-   if(d>0.0) discard;
+   // Fade the rounded edge over one pixel instead of discarding it. A hard
+   // discard also threw away the partly covered pixels along the card's
+   // straight sides (their centres fall just outside), which left every edge
+   // jagged. The fade sits half a pixel out so straight sides stay to the
+   // hardware anti-aliasing and only the corners are shaped here.
+   float coverage=clamp(1.0-d/max(fwidth(d),1e-5),0.0,1.0);
+   if(coverage<=0.0) discard;
+   diffuseColor.a*=coverage;
   `,
     );
   };
@@ -180,7 +194,7 @@ function configure(width, height, project, time, options = {}) {
       mesh.position.add(transitionOffset);
     }
     mesh.rotation.set(c.rx, c.ry, c.rz, "YXZ");
-    const image = cardTexture(project, c.i, options.mono),
+    const image = cardTexture(project, c.i, options.mono, time),
       effectiveRatio =
         c.surface && c.height ? c.width / c.height : cardAspect(project, image),
       dimensions = imageSize(image);

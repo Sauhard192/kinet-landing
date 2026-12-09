@@ -142,13 +142,14 @@ export function orbitBloom(e) {
   }
   // Curve: each card bends across its width along an arc of up to ~82°,
   // bowing away from the hub (out, > 0) or towards it (in, < 0). The card is
-  // drawn as vertical slices, each an affine piece of the arc, and slices of
-  // all cards are depth-sorted together so curled edges overlap correctly.
+  // drawn as vertical slices, each an affine piece of the arc. Cards keep
+  // their back-to-front order and each card's slices are depth-sorted within
+  // it, so a faded card's slices stay together and fade as one (see render).
   const bend = Math.abs(curve) * (Math.PI / 2.2),
     sign = Math.sign(curve),
     slices = 16;
   const pieces = [];
-  for (const c of cards) {
+  for (const [order, c] of cards.entries()) {
     const w = size * c.scale,
       h = w / e.ratio,
       R = w / bend;
@@ -174,6 +175,7 @@ export function orbitBloom(e) {
       const ox = x0 - col[0] * lx0,
         oy = y0 - col[1] * lx0;
       pieces.push({
+        order,
         z: depthOf((f0 + f1) / 2),
         i: c.i,
         rect: centered(c.x + ox * tc - oy * ts, c.y + ox * ts + oy * tc, w, h),
@@ -184,9 +186,9 @@ export function orbitBloom(e) {
       });
     }
   }
-  pieces.sort((a, b) => a.z - b.z);
+  pieces.sort((a, b) => a.order - b.order || a.z - b.z);
   for (const p of pieces)
-    st.draw(p.i, p.rect, { alpha: p.alpha, matrix: p.matrix, clipX: p.clipX, clipW: p.clipW });
+    st.draw(p.i, p.rect, { alpha: p.alpha, matrix: p.matrix, clipX: p.clipX, clipW: p.clipW, group: `bloom-${p.order}` });
 }
 
 // ── Orbit Carousel ───────────────────────────────────────────────────────
@@ -398,6 +400,7 @@ export function vortexSpin(e) {
           clipW: c1 - c0,
           matrix: [1, 0, 0, Math.max(1, (2 * reach) / (h * k))],
           outline,
+          group: `vortex-${ring}-${c}`,
         });
       }
     }
