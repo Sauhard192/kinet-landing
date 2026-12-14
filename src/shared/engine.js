@@ -105,5 +105,3 @@ if (demo) {
   }, { rootMargin: "200px" }).observe(demo);
 }
 
-// review mode: click-to-comment, only on the local dev server
-if (import.meta.env.DEV) import("./review.js");

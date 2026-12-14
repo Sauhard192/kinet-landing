@@ -81,7 +81,7 @@ code { font-family: var(--mono); font-size: .88em; background: var(--warm); padd
 .sub { font-size: clamp(17px, 1.6vw, 20px); color: var(--ink); margin: 26px auto 0; max-width: 620px; letter-spacing: -0.012em; }
 .hero .btns { margin-top: 28px; }
 .window { transform-origin: 50% 100%; will-change: transform; position: relative; margin: 96px auto 0; max-width: 1000px; border-radius: 14px; overflow: hidden; background: #ededed; border: 1px solid var(--line); box-shadow: 0 1px 2px #0000000f, 0 10px 24px -10px #0f172a38, 0 18px 40px -24px #1668f22e; }
-.window video { width: 100%; height: auto; aspect-ratio: 16 / 10; }
+.window video { width: 100%; height: auto; aspect-ratio: 1920 / 958; }
 
 /* ---------- facts row (in place of a logo wall) ---------- */
 .facts-row { padding: 64px 0 0; }
@@ -266,4 +266,3 @@ footer { padding: 64px 0 40px; }
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
-.cursor.away { opacity: 0; }

@@ -3,6 +3,7 @@ import { cardAspect, centeredCrop, imageSize } from "./crop.js";
 import { settingsAt } from "./model.js";
 import { motionLayout } from "./motion/index.js";
 import { gifFrame, isGifCanvas, isGifSource, loadGif } from "./gif.js";
+import { logoBox } from "./logo.js";
 const cache = new Map();
 // With a `time`, an animated GIF gives the canvas showing its frame at that
 // time (see gif.js); otherwise, and while it decodes, its still image.
@@ -68,6 +69,9 @@ function cropFrom(img, level, crop) {
 }
 // Scratch layer for blending faded cards, reused by every card.
 let layer;
+// Lighter drawing for touch-device previews (render's `lite` option): faded
+// cards skip the two-copy blend through `layer`.
+let lite = false;
 // Layer for a faded bent card's slices (see render), and one for tinting
 // its shadow.
 let sliceLayer, tintLayer;
@@ -112,7 +116,8 @@ function drawCard(ctx, img, crop, w, h, part = null) {
   // A faded strip of a card (bent cards draw as many strips) uses the nearer
   // copy alone. Blending through the layer below costs a clear, two draws and
   // a copy per strip, which made curved templates far too slow on phones.
-  if (part) {
+  // Phone previews do the same for whole faded cards (see `lite`).
+  if (part || lite) {
     ctx.drawImage(...(mix < 0.5 ? near : far), ...dest);
     return;
   }
@@ -290,8 +295,9 @@ export function render(
   height,
   project,
   time,
-  { mono = false, hitboxes = [], focusSlot = -1 } = {},
+  { mono = false, hitboxes = [], focusSlot = -1, lite: liteDraw = false } = {},
 ) {
+  lite = liteDraw;
   const s = settingsAt(project, time);
   const shadow = shadowStyle(project, s, width, height);
   ctx.clearRect(0, 0, width, height);
@@ -576,7 +582,7 @@ export function render(
     hitboxes.push(hitboxFor(c, x, y, w, h, angle));
   }
   settle();
-  renderOverlay(ctx, width, height, project);
+  renderOverlay(ctx, width, height, project, time);
   return hitboxes;
   function hitboxFor(c, x, y, w, h, angle) {
     return {
@@ -600,7 +606,14 @@ export function render(
   }
 }
 
-export function renderOverlay(ctx, width, height, project) {
+// The logo's box on a (width × height) canvas, or null while it loads.
+export function logoBounds(project, width, height) {
+  const image = project.logo && imageFor(project.logo.src);
+  if (!image) return null;
+  const { width: iw, height: ih } = imageSize(image);
+  return logoBox(project.logo, width, height, iw / ih);
+}
+export function renderOverlay(ctx, width, height, project, time) {
   const min = Math.min(width, height);
   for (const text of project.texts) {
     ctx.save();
@@ -616,16 +629,14 @@ export function renderOverlay(ctx, width, height, project) {
     );
     ctx.restore();
   }
-  const logo = imageFor(project.logo);
-  if (logo) {
-    let w = min * 0.12;
-    ctx.drawImage(
-      logo,
-      width - w - min * 0.04,
-      min * 0.04,
-      w,
-      (w * logo.height) / logo.width,
-    );
+  const box = logoBounds(project, width, height);
+  if (box && project.logo.opacity > 0) {
+    ctx.save();
+    ctx.globalAlpha = project.logo.opacity / 100;
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(imageFor(project.logo.src, time) || imageFor(project.logo.src), box.x, box.y, box.w, box.h);
+    ctx.restore();
   }
 }
 
@@ -633,7 +644,7 @@ export async function prepareMedia(project) {
   const sources = [
     ...placeholderSources,
     ...project.media.map((m) => m?.src),
-    project.logo,
+    project.logo?.src,
     project.bgImage,
   ].filter(Boolean);
   await Promise.all(

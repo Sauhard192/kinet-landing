@@ -110,8 +110,6 @@ if (matchMedia("(hover: hover) and (pointer: fine)").matches) {
     tx = e.clientX; ty = e.clientY;
     if (!seen) { x = tx; y = ty; seen = true; cur.classList.add("on"); }
     cur.classList.toggle("hot", !!e.target.closest?.("a, button, summary, [role=button]"));
-    // in comment mode the page uses a crosshair; the arrow shows only over the comment UI
-    cur.classList.toggle("away", document.documentElement.classList.contains("reviewing") && !e.target.closest?.("#__review"));
   }, { passive: true });
   document.addEventListener("pointerleave", () => cur.classList.remove("on"));
   document.addEventListener("pointerenter", () => seen && cur.classList.add("on"));

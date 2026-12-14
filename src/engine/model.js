@@ -1,3 +1,4 @@
+import { normalizeLogo } from "./logo.js";
 import { normalizeTransitions } from "./transitions.js";
 import {
   defaultSettings,
@@ -136,7 +137,6 @@ export const templateFields = [
   "shadowColor",
   "settings",
   "texts",
-  "logo",
   "keyframes",
 ];
 const panelRatios = { "16:9": "16:9", "1:1": "1:1", "4:3": "4:3", "3:4": "3:4", "4:5": "4:5", "9:16": "9:16", frame: "Frame", auto: "Auto" };
@@ -198,6 +198,9 @@ function preserveSharedSettings(project, next) {
     bg2: project.bg2,
     bgMode: project.bgMode,
     bgImage: project.bgImage,
+    // The logo belongs to the project, not a template. Older saved template
+    // states may still carry one; the current logo wins.
+    logo: project.logo ?? null,
     settings: { ...next.settings, gradientAngle: project.settings.gradientAngle ?? defaults.gradientAngle },
     keyframes,
   };
@@ -237,23 +240,40 @@ export function resetTemplate(project) {
     ratio: project.ratio,
   });
 }
-// Settings shown in other panel sections (Position, Shadow, Background), which
-// the Properties section's reset leaves alone.
-const otherSectionSettings = new Set(["x", "y", "shadowBlur", "shadowSpread", "shadowOpacity", "shadowX", "shadowY", "gradientAngle"]);
+// Card section settings: the cards' corner radius, size and count (templates
+// with their own card count). Card ratio is a project field in the same
+// section.
+export const cardSettingKeys = new Set(["radius", "cardSize", "spiralCardCount", "depthCards", "deckCards"]);
+// Settings shown in other panel sections (Position, Shadow, Background,
+// Card), which the Properties section's reset leaves alone.
+const otherSectionSettings = new Set(["x", "y", "shadowBlur", "shadowSpread", "shadowOpacity", "shadowX", "shadowY", "gradientAngle", ...cardSettingKeys]);
 function propertyDefaults(project) {
   const source = templateDefaults(project.template);
-  const settings = Object.fromEntries(
+  return Object.fromEntries(
     Object.entries(source.settings).filter(([key]) => !otherSectionSettings.has(key)),
+  );
+}
+// Restore only the Properties section (template motion and layout controls).
+export function resetTemplateProperties(project) {
+  return rememberTemplate({ ...project, settings: { ...project.settings, ...propertyDefaults(project) } });
+}
+export function templatePropertiesAtDefaults(project) {
+  return Object.entries(propertyDefaults(project)).every(([key, value]) => project.settings[key] === value);
+}
+function cardDefaults(project) {
+  const source = templateDefaults(project.template);
+  const settings = Object.fromEntries(
+    Object.entries(source.settings).filter(([key]) => cardSettingKeys.has(key)),
   );
   return { settings, cardRatio: source.cardRatio };
 }
-// Restore only the Properties section (template controls and card ratio).
-export function resetTemplateProperties(project) {
-  const { settings, cardRatio } = propertyDefaults(project);
+// Restore only the Card section (corner radius, size, count, card ratio).
+export function resetCardSettings(project) {
+  const { settings, cardRatio } = cardDefaults(project);
   return rememberTemplate({ ...project, settings: { ...project.settings, ...settings }, cardRatio });
 }
-export function templatePropertiesAtDefaults(project) {
-  const { settings, cardRatio } = propertyDefaults(project);
+export function cardSettingsAtDefaults(project) {
+  const { settings, cardRatio } = cardDefaults(project);
   return project.cardRatio === cardRatio &&
     Object.entries(settings).every(([key, value]) => project.settings[key] === value);
 }
@@ -499,5 +519,6 @@ export function validateProject(p) {
     templateStates: states,
     transitions: normalizeTransitions(p.transitions, p.duration),
     settings: { ...templateDefaults(p.template).settings, ...p.settings },
+    logo: normalizeLogo(p.logo),
   };
 }

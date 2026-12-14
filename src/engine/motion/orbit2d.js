@@ -15,6 +15,7 @@ import {
   inOutCubic,
   cardBorder,
   borderBand,
+  drawLayered,
 } from "./multiscene.js";
 
 const u = 0.1; // 1% of the frame's short side
@@ -186,7 +187,14 @@ export function orbitBloom(e) {
       });
     }
   }
-  pieces.sort((a, b) => a.order - b.order || a.z - b.z);
+  // Cards go back to front by the mean depth of their own slices, which
+  // counts the lean and the bend. The ring angle alone ignored both, so with
+  // Lean on a card jumped in front of its neighbour before it had really
+  // passed it, and the overlap flashed. Slices stay together per card so a
+  // faded card still fades as one.
+  const mean = new Map();
+  for (const p of pieces) mean.set(p.order, (mean.get(p.order) || 0) + p.z);
+  pieces.sort((a, b) => mean.get(a.order) - mean.get(b.order) || a.order - b.order || a.z - b.z);
   for (const p of pieces)
     st.draw(p.i, p.rect, { alpha: p.alpha, matrix: p.matrix, clipX: p.clipX, clipW: p.clipW, group: `bloom-${p.order}` });
 }
@@ -299,23 +307,27 @@ export function focusOrbit(e) {
     let ang = ((a % TAU) + TAU) % TAU;
     if (ang > Math.PI) ang -= TAU;
     return { i, x, y, at: project(x, y), ang };
-  }).sort((a, b) => a.at.z - b.at.z || a.ang - b.ang);
-  if (spotlight && focus > 0.01) {
-    let top = 0;
-    for (let k = 1; k < cards.length; k++) if (cards[k].y < cards[top].y) top = k;
-    cards.push(cards.splice(top, 1)[0]);
-  }
+  });
+  // Turned rings stack by depth; a flat ring has none, so higher cards sit
+  // on top, which keeps the card the camera zooms to in front. (Stacking by
+  // ring angle put a seam at the bottom card, which flipped under its
+  // neighbour the moment the ring started turning.) Spotlight lifts the top
+  // card above everything while it is in focus.
+  const flatRing = Math.abs(ys) < 0.001;
+  let top = null;
+  if (spotlight && focus > 0.01) top = cards.reduce((a, b) => (b.y < a.y ? b : a));
+  const front = (c) => (c === top ? Infinity : flatRing ? -c.y : c.at.z);
   const step = TAU / count,
     w = size,
     h = size / e.ratio;
-  for (const c of cards) {
+  drawLayered(cards, front, size / 2, (c, weight) => {
     const lit = Math.max(0, 1 - Math.abs(c.ang) / step);
-    const alpha = spotlight ? 1 - focus * (1 - lit) : 1;
-    if (alpha <= 0.003) continue;
-    if (!follow || Math.abs(ys) < 0.001) {
+    const alpha = (spotlight ? 1 - focus * (1 - lit) : 1) * weight;
+    if (alpha <= 0.003) return;
+    if (!follow || flatRing) {
       const [x, y] = camera(c.at.sx, c.at.sy);
       st.draw(c.i, centered(x, y, w * c.at.p * scale, h * c.at.p * scale), { alpha });
-      continue;
+      return;
     }
     // Follow rotation: the card turns with the ring's yaw (affine approximation
     // of the perspective quad from its two vertical edges).
@@ -328,7 +340,7 @@ export function focusOrbit(e) {
       alpha,
       matrix: [(rx - lx) / w, (ry - ly) / w, 0, tall],
     });
-  }
+  });
 }
 
 // ── Vortex Spin ──────────────────────────────────────────────────────────

@@ -15,6 +15,7 @@ import {
   inOutCubic,
   cardBorder,
   borderBand,
+  drawLayered,
 } from "./multiscene.js";
 
 const u = 0.1; // 1% of the frame's short side
@@ -350,8 +351,11 @@ export function diagonalCarousel(e) {
     if (Math.abs(px - W / 2) > W / 2 + w || Math.abs(py - H / 2) > H / 2 + h) continue;
     cards.push({ i: mod(s, n), px, py, dist: Math.abs(x) });
   }
-  cards.sort((a, b) => b.dist - a.dist);
-  for (const c of cards) st.draw(c.i, centered(c.px, c.py, w, h));
+  // Nearest the centre on top, crossfading over half a step as two cards
+  // trade places instead of flipping in one frame.
+  drawLayered(cards, (c) => -c.dist, step / 2, (c, weight) =>
+    st.draw(c.i, centered(c.px, c.py, w, h), { alpha: weight }),
+  );
 }
 
 // ── Focus Slider ─────────────────────────────────────────────────────────

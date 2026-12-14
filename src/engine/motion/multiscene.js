@@ -112,6 +112,24 @@ export function stage(e, padding) {
   };
 }
 export const centered = (x, y, w, h) => ({ x: x - w / 2, y: y - h / 2, w, h });
+// Draws cards back to front by `front` (larger = nearer). Painter's order
+// flips in a single frame when two overlapping cards trade places, which
+// flashes where they overlap. Within `blend` of a tie the card that just
+// went behind is drawn again over its neighbour at partial strength, so
+// the overlap crossfades: half and half at the tie, fully swapped `blend`
+// later. `draw(card, weight)` scales the card's opacity by weight.
+export function drawLayered(cards, front, blend, draw) {
+  const list = cards.map((c) => [front(c), c]).sort((a, b) => a[0] - b[0]);
+  for (let k = 0; k < list.length; k++) {
+    draw(list[k][1], 1);
+    // Every card just behind this one, not only the nearest: rings put two
+    // cards at exactly the same depth either side of a third.
+    for (let j = 0; j < k; j++) {
+      const gap = list[k][0] - list[j][0];
+      if (gap < blend) draw(list[j][1], 0.5 * (1 - gap / blend));
+    }
+  }
+}
 // A card's rounded border in card fractions: a runs 0..1 along the card,
 // v −½..½ across it. Map the points to the screen to get a bent card's outline.
 let border, borderKey;
